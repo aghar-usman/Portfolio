@@ -7,6 +7,7 @@ import { achievements, contact, education, languages } from "@/data";
 import { AnimatedNumber } from "./ui/skiper-ui/skiper37";
 import { Magnetic } from "./ui/skiper-ui/skiper61";
 import { Link001, Link002 } from "./ui/skiper-ui/skiper40";
+import { BlurReveal } from "./ui/blur-reveal";
 import s from "./EducationContact.module.css";
 import { FaGithub, FaLinkedinIn } from "react-icons/fa";
 
@@ -37,12 +38,22 @@ export default function EducationContact(){
     </div></section>
     <section id="contact" className={s.contact} aria-labelledby="contact-title"><div className={s.wrap}>
       <div className={s.contactTop}><p><span aria-hidden="true"/> Open to full-stack roles</p><span>Based in Kerala, India</span></div>
-      <div className={s.invitation}><h2 id="contact-title">Let’s turn<br/><span className={s.headlinePhrase}><em>what if</em>{" "}<span>into</span>{" "}<em>live.</em></span></h2><Magnetic className={s.magnet}><a href={`mailto:${contact.email}`} className={s.mailButton}><ArrowUpRight size={48} aria-hidden="true"/><span>Send an email</span></a></Magnetic></div>
-      <p className={s.contactIntro}>Email me about a full-stack role or a website you’re building.</p>
-      <div className={s.emailRow}><Link002 href={`mailto:${contact.email}`} className={s.email}>{contact.email}</Link002><button type="button" className={s.copy} onClick={copyEmail}>{copyState==="copied"?<Check size={17} aria-hidden="true"/>:<Copy size={17} aria-hidden="true"/>}{copyState==="copied"?"Copied":"Copy email"}</button></div>
-      <p role="status" className={s.copyStatus}>{copyState==="copied"?"Email address copied to clipboard.":copyState==="failed"?"Copy unavailable. Use the email link to get in touch.":""}</p>
+      <div className={s.contactFeature}>
+        <div className={s.contactCopy}>
+          <div className={s.invitation}>
+            <BlurReveal id="contact-title">Let’s turn<br /> <span className={s.headlinePhrase}><em>what if</em>{" "}<span>into</span>{" "}<em>live.</em></span></BlurReveal>
+          </div>
+          <p className={s.contactIntro}>Email me about a full-stack role or a website you’re building.</p>
+          <Magnetic className={s.magnet}>
+            <a href={`mailto:${contact.email}`} className={s.mailButton}><span>Send an email</span><ArrowUpRight size={21} aria-hidden="true" /></a>
+          </Magnetic>
+          <div className={s.emailRow}><Link002 href={`mailto:${contact.email}`} className={s.email}>{contact.email}</Link002><button type="button" className={s.copy} onClick={copyEmail}>{copyState==="copied"?<Check size={17} aria-hidden="true"/>:<Copy size={17} aria-hidden="true"/>}{copyState==="copied"?"Copied":"Copy email"}</button></div>
+          <p role="status" className={s.copyStatus}>{copyState==="copied"?"Email address copied to clipboard.":copyState==="failed"?"Copy unavailable. Use the email link to get in touch.":""}</p>
+        </div>
+        <figure className={s.portraitCard}><div className={s.portraitFrame}><Image className={s.contactPortrait} src="/portraits/edition-portrait.webp" alt="Illustrated portrait of Aghar Usman in a pine green polo" width={820} height={820} sizes="(max-width: 640px) 90vw, (max-width: 1000px) 36vw, 410px" /></div><figcaption><span>Aghar Usman</span><span>Full-stack developer</span></figcaption></figure>
+      </div>
       <div className={s.contactFoot}><div className={s.socials}><Link001 href={contact.linkedin} target="_blank"><FaLinkedinIn aria-hidden="true"/>LinkedIn</Link001><Link001 href={contact.github} target="_blank"><FaGithub aria-hidden="true"/>GitHub</Link001></div><a href={contact.resume} download className={s.resume}><Download size={17} aria-hidden="true"/> Download resume</a><a href="#about" className={s.back}>Back to top <ArrowUpRight size={16} aria-hidden="true"/></a></div>
-      <footer className={s.footer}><span>© {new Date().getFullYear()} AUKT.</span><span><a href="https://skiper-ui.com" target="_blank" rel="noopener noreferrer">Skiper UI</a></span></footer>
+      <footer className={s.footer}><span>© {new Date().getFullYear()} AUKT.</span><span>Site by <strong><a href="https://aghar-portfolio.vercel.app/">AUKT.</a></strong></span></footer>
     </div></section>
   </>;
 }

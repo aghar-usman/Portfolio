@@ -1,12 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import dynamic from "next/dynamic";
 import { ArrowRight, Check, Database, ShieldCheck, RotateCcw } from "lucide-react";
 import { experience } from "@/data";
 import { resolveRequest } from "@/data/requestPlayground";
 import s from "./ExperienceLab.module.css";
-const RequestJourney=dynamic(()=>import("./RequestJourney"),{ssr:false});
 
 const examples = ["Show pending orders", "Show shipped orders", "How many orders are there?", "Delete all orders"];
 export default function ExperienceLab() {
@@ -14,8 +12,6 @@ export default function ExperienceLab() {
   const [step, setStep] = useState(0);
   const [result, setResult] = useState<ReturnType<typeof resolveRequest>>(null);
   const [error, setError] = useState("");
-  const [runCount,setRunCount]=useState(0);
-  const [animateRequest,setAnimateRequest]=useState(false);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const busy = step > 0 && step < 4;
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
@@ -23,8 +19,8 @@ export default function ExperienceLab() {
     const next = resolveRequest(question.trim());
     if (!next) { setError("Try asking about pending orders, shipped orders, or the number of orders."); return; }
     timers.current.forEach(clearTimeout);
-    setError(""); setResult(next); setStep(1);setRunCount(value=>value+1);
-    const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;setAnimateRequest(!reduce);
+    setError(""); setResult(next); setStep(1);
+    const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce) { setStep(4); return; }
     [2, 3, 4].forEach((phase, i) => timers.current.push(setTimeout(() => setStep(phase), (i + 1) * 1100)));
   }
@@ -40,8 +36,16 @@ export default function ExperienceLab() {
         <div className={s.presets}>{examples.map(q => <button type="button" key={q} disabled={busy} aria-pressed={question === q} onClick={() => { setQuestion(q); setError(""); setStep(0); setResult(null); }}>{q}</button>)}</div>
         {error && <p role="alert" id="erp-error">{error}</p>}
       </form>
-      <ol className={s.flow} aria-label="Request journey">{["Your question", "Generate SQL", "Safety check", "Answer"].map((label, i) => <li key={label} aria-current={step === i + 1 ? "step" : undefined} data-current={step === i + 1} data-done={step > i + 1}><span>{step > i + 1 ? <Check size={15} /> : i + 1}</span>{label}</li>)}</ol>
-      <div className={s.journey} aria-hidden="true" inert>{step>0&&animateRequest&&<RequestJourney blocked={!!result?.blocked} run={runCount}/>}</div>
+      <ol className={s.flow} aria-label="Request progress">
+        {["Your question", "Generate SQL", "Safety check", "Result"].map((label, index) => {
+          const current = busy && step === index + 1;
+          const done = step === 4 || step > index + 1;
+          return <li key={label} aria-current={current ? "step" : undefined} data-current={current} data-done={done}>
+            <span aria-hidden="true">{done ? <Check size={15} /> : index + 1}</span>
+            {label}{done && <small className="sr-only"> completed</small>}
+          </li>;
+        })}
+      </ol>
       <p className={s.narration} role="status" aria-live="polite">{phaseCopy[step]}</p>
       <div className={s.output}>
         <div className={s.query}><h3>Behind the question <span>SQL</span></h3><pre>{step >= 2 && result ? result.sql : "Your generated query will appear here."}</pre><p><ShieldCheck size={16} aria-hidden="true" />{step >= 3 ? result?.blocked ? "Blocked · no database access" : "Approved · SELECT only" : "Every query passes a read-only safety check."}</p></div>

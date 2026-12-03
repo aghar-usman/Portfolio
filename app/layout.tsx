@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   openGraph: { title, description, type: "website", images: ["/share.svg"] },
   twitter: { card: "summary_large_image", title, description, images: ["/share.svg"] },
 };
-export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: [{ media: "(prefers-color-scheme: light)", color: "#FDF5E8" }, { media: "(prefers-color-scheme: dark)", color: "#141318" }] };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: [{ media: "(prefers-color-scheme: light)", color: "#ECEEE5" }, { media: "(prefers-color-scheme: dark)", color: "#171E1A" }] };
 const themeBoot = `try{document.documentElement.dataset.theme=localStorage.getItem('portfolio-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'night':'light');delete document.documentElement.dataset.reduceMotion}catch{}`;
 
 // Grammarly can add attributes to body before hydration. Suppress only this element's attribute mismatch.

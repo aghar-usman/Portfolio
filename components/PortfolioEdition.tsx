@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { contact, profile } from "@/data";
 import { LayerExplorer, PortfolioHeader } from "./PortfolioControls";
@@ -13,7 +12,7 @@ import s from "./PortfolioEdition.module.css";
 
 export default function Portfolio() {
   return <div className={s.edition}>
-    <SmoothScroll nativeAnchors />
+    <SmoothScroll />
     <canvas id="aukt-opener" className={s.pixelIntro} aria-hidden="true" />
     <a className="skip" href="#main">Skip to content</a>
 
@@ -25,7 +24,7 @@ export default function Portfolio() {
           <div className={s.masthead}><span>{profile.roles[0]}</span><span>{profile.location}</span></div>
           <div className={s.heroGrid}>
             <div className={s.intro}>
-              <p className={s.byline + " " + s.author}><Image src="/portraits/edition-portrait.webp" alt="" width={36} height={36} />{profile.name}</p>
+              <p className={s.byline}>{profile.name}</p>
               <h1 id="edition-title"><span>From interface</span>{" "}<span>to <em>database.</em></span></h1>
               <p className={s.lead}>{profile.intro}</p>
               <div className={s.actions}>

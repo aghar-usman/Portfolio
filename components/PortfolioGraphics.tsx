@@ -39,53 +39,29 @@ export function PixelOpener() {
     element.height = Math.round(height * dpr);
     context.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const mask = document.createElement("canvas");
-    mask.width = Math.round(Math.min(275, width * (compact ? .73 : .63), height * .57));
-    mask.height = Math.round(mask.width * .35);
-    const stencil = mask.getContext("2d", { willReadFrequently: true });
-    if (!stencil) return;
-    stencil.font = `900 ${Math.floor(mask.width * .27)}px Arial`;
-    stencil.textAlign = "center";
-    stencil.textBaseline = "middle";
-    stencil.fillText("AUKT.", mask.width / 2, mask.height * .56);
-    const { data } = stencil.getImageData(0, 0, mask.width, mask.height);
-    const spacing = Math.max(compact ? 3 : 2, Math.round(mask.width / 125));
-    const shards: Array<{ x: number; y: number }> = [];
-    for (let y = 0; y < mask.height; y += spacing) {
-      for (let x = 0; x < mask.width; x += spacing) {
-        if (data[(y * mask.width + x) * 4 + 3] > 140) shards.push({ x, y });
-      }
-    }
-    if (!shards.length) return;
-
+    const theme = getComputedStyle(element);
+    const paper = theme.getPropertyValue("--canvas").trim() || "#16251e";
+    const ink = theme.getPropertyValue("--text").trim() || "#eef1e8";
+    const lime = theme.getPropertyValue("--accent").trim() || "#a4d77b";
     const cx = width / 2;
-    const cy = height * (compact ? .45 : .5);
-    const badgeSize = Math.min(260, width * (compact ? .69 : .6), height * .5);
-    const badgeGradient = context.createLinearGradient(cx - badgeSize / 2, cy - badgeSize / 2, cx + badgeSize / 2, cy + badgeSize / 2);
-    badgeGradient.addColorStop(0, "#a4d77b");
-    badgeGradient.addColorStop(.27, "#41694b");
-    badgeGradient.addColorStop(.7, "#203e2d");
-    badgeGradient.addColorStop(1, "#79a862");
-    const backdrop = context.createRadialGradient(cx, cy, 0, cx, cy, Math.max(width, height) * .7);
-    backdrop.addColorStop(0, "#213427");
-    backdrop.addColorStop(1, "#0e1812");
-    const pixels = shards.map((point, index) => {
-      const seed = random(index + 2);
-      const lane = (index % 3 - 1) * badgeSize * .19;
-      const travel = (seed - .5) * badgeSize * 1.9;
-      return {
-        x: point.x + cx - mask.width / 2,
-        y: point.y + cy - mask.height / 2,
-        startX: random(index * 3 + 21) * width,
-        startY: compact ? cy + (index % 2 ? -1 : 1) * (height * .2 + random(index + 31) * height * .28) : random(index * 5 + 31) * height,
-        traceX: cx + travel,
-        traceY: cy + lane + Math.abs(travel) * .23,
-        delay: seed * 110,
-        color: seed > .83 ? "#f5ffe2" : "#d3ef8d",
-      };
-    });
+    const cy = height * .46;
+    const size = Math.min(width * .77, height * .61, 390);
+    const cells = compact ? 48 : 64;
+    const pitch = size / cells;
+    const sample = document.createElement("canvas");
+    sample.width = sample.height = cells;
+    const sampler = sample.getContext("2d", { willReadFrequently: true });
+    if (!sampler) return;
+    const photo = new Image();
+    let cancelled = false;
+    const portrait: Array<{ x: number; y: number; tone: number; rank: number }> = [];
+    const ordered = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+    const halo = context.createRadialGradient(cx, cy, size * .12, cx, cy, Math.max(width, height) * .7);
+    halo.addColorStop(0, "transparent");
+    halo.addColorStop(1, "rgba(0, 0, 0, .24)");
 
     function stop() {
+      cancelled = true;
       cancelAnimationFrame(frame);
       element?.removeAttribute("data-running");
     }
@@ -93,95 +69,87 @@ export function PixelOpener() {
       if (event.key === "Escape") stop();
     }
     function draw(time: number) {
-      if (!element || !context) return;
-      if (!start) {
-        start = time;
-        try { sessionStorage.setItem("aukt-swarm-intro", "1"); } catch { /* Storage is optional. */ }
-      }
+      if (!element || !context || cancelled) return;
+      if (!start) start = time;
       const elapsed = time - start;
-      const revealAt = compact ? 1070 : 1300;
-      const revealDuration = compact ? 480 : 490;
-      if (elapsed >= revealAt + revealDuration) { stop(); return; }
-
+      if (elapsed >= 1590) { stop(); return; }
+      const exit = ease((elapsed - 1210) / 380);
+      const logo = ease((elapsed - 575) / 310);
       context.clearRect(0, 0, width, height);
-      context.save();
-      const exit = ease((elapsed - revealAt) / revealDuration);
-      const slant = compact ? 34 : 140;
-      const edge = compact ? height + slant - (height + slant * 2) * exit : -70 + (width + 240) * exit;
-      if (exit > 0) {
-        context.beginPath();
-        if (compact) {
-          context.moveTo(0, 0);
-          context.lineTo(width, 0);
-          context.lineTo(width, edge - slant);
-          context.lineTo(0, edge);
-        } else {
-          context.moveTo(edge, 0);
-          context.lineTo(width, 0);
-          context.lineTo(width, height);
-          context.lineTo(edge - slant, height);
-        }
-        context.closePath();
-        context.clip();
-      }
-      context.fillStyle = backdrop;
+      context.globalAlpha = 1 - exit;
+      context.fillStyle = paper;
+      context.fillRect(0, 0, width, height);
+      context.fillStyle = halo;
       context.fillRect(0, 0, width, height);
 
-      context.fillStyle = "#a4d77b";
-      context.globalAlpha = .14;
-      for (let y = 13; y < height; y += 23) {
-        for (let x = 13; x < width; x += 23) context.fillRect(x, y, 1.2, 1.2);
+      const sweep = ease(elapsed / 600);
+      const collapse = ease((elapsed - 600) / 285);
+      const tick = Math.floor(elapsed / 84);
+      context.fillStyle = lime;
+      for (const { x, y, tone, rank } of portrait) {
+        const row = y / cells;
+        const entry = ease((sweep - row * .79) / .24);
+        if (!entry || collapse >= 1) continue;
+        const grain = random(rank + tick * 29);
+        context.globalAlpha = (1 - exit) * entry * (1 - collapse) * (.36 + tone * .58) * (.83 + grain * .17);
+        const offset = grain > .97 ? pitch : 0;
+        context.fillRect(cx + (x - cells / 2) * pitch + offset, cy + (y - cells / 2) * pitch * (1 - collapse * .78), pitch * .78, pitch * .78);
       }
+      context.globalAlpha = .16 * (1 - collapse) * (1 - exit);
+      context.fillStyle = lime;
+      for (let y = 0; y < height; y += 7) context.fillRect(0, y, width, 1);
+      context.globalAlpha = sweep * (1 - collapse) * .55;
+      context.fillRect(cx - size / 2, cy - size / 2 + size * sweep, size, 1);
 
-      const stamp = ease((elapsed - 490) / 370);
-      const size = badgeSize * (.8 + .2 * stamp);
-      const left = cx - size / 2;
-      const top = cy - size / 2;
-      context.globalAlpha = stamp;
-      context.beginPath();
-      context.roundRect(left, top, size, size, size * .21);
-      context.fillStyle = badgeGradient;
-      context.fill();
-      context.lineWidth = 1.5;
-      context.strokeStyle = "#bedb9c";
-      context.stroke();
-
-      context.save();
-      context.clip();
-      const scan = ease((elapsed - 790) / 380);
-      const light = context.createLinearGradient(left - size, 0, left + size * 2, size * .45);
-      const middle = .05 + .9 * scan;
-      light.addColorStop(Math.max(0, middle - .15), "#e7ffbe00");
-      light.addColorStop(middle, "#e7ffbe60");
-      light.addColorStop(Math.min(1, middle + .15), "#e7ffbe00");
-      context.fillStyle = light;
-      context.fillRect(left, top, size, size);
-      context.restore();
-
+      const typeSize = Math.min(width * .24, 126);
+      context.font = "800 " + typeSize + "px system-ui, sans-serif";
+      context.letterSpacing = (-typeSize * .095) + "px";
+      context.textAlign = "left";
+      context.textBaseline = "middle";
+      context.globalAlpha = (1 - exit) * logo;
+      const word = context.measureText("AUKT").width;
+      const dot = context.measureText(".").width;
+      const gap = typeSize * (2 / 26);
+      const left = cx - (word + dot + gap) / 2;
+      context.fillStyle = ink;
+      context.fillText("AUKT", left, cy);
+      context.fillStyle = lime;
+      context.fillText(".", left + word + gap, cy);
       context.globalAlpha = 1;
-      for (const pixel of pixels) {
-        const arrive = ease((elapsed - pixel.delay) / 420);
-        const resolve = ease((elapsed - 370 - pixel.delay) / 425);
-        const x = pixel.startX + (pixel.traceX - pixel.startX) * arrive;
-        const y = pixel.startY + (pixel.traceY - pixel.startY) * arrive;
-        context.fillStyle = pixel.color;
-        context.fillRect(Math.round(x + (pixel.x - x) * resolve), Math.round(y + (pixel.y - y) * resolve), spacing - 1, spacing - 1);
-      }
-
-      if (exit > 0 && exit < 1) {
-        context.strokeStyle = "#d3ef8d";
-        context.lineWidth = 3;
-        context.beginPath();
-        context.moveTo(compact ? 0 : edge + 1, compact ? edge - 1 : 0);
-        context.lineTo(compact ? width : edge - slant + 1, compact ? edge - slant - 1 : height);
-        context.stroke();
-      }
-      context.restore();
       frame = requestAnimationFrame(draw);
     }
 
-    element.dataset.running = "";
-    frame = requestAnimationFrame(draw);
+    function play() {
+      if (cancelled || !element) return;
+      if (photo.naturalWidth && sampler) {
+        sampler.drawImage(photo, 0, 0, cells, cells);
+        const { data } = sampler.getImageData(0, 0, cells, cells);
+        const luma = (x: number, y: number) => {
+          const offset = (y * cells + x) * 4;
+          return (data[offset] * .2126 + data[offset + 1] * .7152 + data[offset + 2] * .0722) / 255;
+        };
+        for (let y = 0; y < cells; y++) {
+          for (let x = 0; x < cells; x++) {
+            const rank = y * cells + x;
+            const value = luma(x, y);
+            const edge = Math.abs(value - luma(Math.max(0, x - 1), y)) + Math.abs(value - luma(x, Math.max(0, y - 1)));
+            const tone = Math.min(1, Math.max(0, .5 + (value - .5) * 1.15 + edge * .4));
+            if (tone > (ordered[(y % 4) * 4 + x % 4] + .5) / 16 && random(rank) < .96) {
+              portrait.push({ x, y, tone, rank });
+            }
+          }
+        }
+      }
+      element.dataset.running = "";
+      try { sessionStorage.setItem("aukt-swarm-intro", "1"); } catch { /* Storage is optional. */ }
+      frame = requestAnimationFrame(draw);
+    }
+    photo.onload = play;
+    photo.onerror = play;
+    photo.src = "/portraits/edition-portrait.webp";
+    const loadDeadline = window.setTimeout(() => {
+      if (!frame && !start) stop();
+    }, 450);
     reduced.addEventListener("change", stop);
     document.addEventListener("visibilitychange", stop);
     document.addEventListener("focusin", stop, { once: true });
@@ -190,6 +158,8 @@ export function PixelOpener() {
     document.addEventListener("keydown", onKey);
     return () => {
       stop();
+      window.clearTimeout(loadDeadline);
+      photo.onload = photo.onerror = null;
       reduced.removeEventListener("change", stop);
       document.removeEventListener("visibilitychange", stop);
       document.removeEventListener("focusin", stop);

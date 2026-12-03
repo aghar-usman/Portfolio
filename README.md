@@ -6,9 +6,10 @@ Aghar Usman K T’s portfolio: React interfaces, Python APIs, and the work that 
 
 ## Inside the site
 
-- **Introduction:** an illustrated hero, responsive navigation, and light/dark themes.
-- **Selected work:** SU·EN Studio, this portfolio, and AgriLeaf Pro, introduced by a paper-tear transition.
-- **Skills:** a plotter-dot animation that organizes individual tools into a readable grid, with instant reveal and replay.
+- **Introduction:** a pixel opener, responsive particle field, and light/dark themes.
+- **Selected work:** SU·EN Studio, this portfolio, and AgriLeaf Pro, shown in an interactive project deck.
+- **Process:** a scroll-linked dial follows Interface, API, and Data.
+- **Skills:** a rotating wireframe with selectable technologies, logos, and practical examples.
 - **Experience:** Team Thai internship details and an interactive journey from a plain-English question to SQL and a result.
 - **Education:** degree, coursework, achievement, and languages.
 - **Contact:** email, résumé, LinkedIn, and GitHub.
@@ -17,9 +18,9 @@ The ERP playground uses **fictional records and deterministic local rules**. It 
 
 ## Stack
 
-Next.js 16 App Router · React 19 · TypeScript · CSS Modules · GSAP/ScrollTrigger · Lenis · Motion · Anime.js · Remotion Player · Lucide and React Icons.
+Next.js 16 App Router · React 19 · TypeScript · CSS Modules · Lenis · Motion · Lucide and React Icons.
 
-DM Serif Display, Space Grotesk, and Syne form the main type system; Caveat appears in small handwritten accents. The palette pairs cream and charcoal surfaces with brand blue and restrained warm details.
+Abril Fatface is used for large headings and Archivo for reading and interface text. The homepage palette uses warm sage, deep pine, and lime. Its theme tokens live at the top of `app/globals.css`.
 
 ## Run locally
 
@@ -48,21 +49,21 @@ The request tests use Node’s native TypeScript support; use Node 22.18+ or a c
 | --- | --- |
 | `data/index.ts` | Profile, projects, education, and contact information |
 | `data/requestPlayground.ts` | Local request simulation and sample orders |
-| `components/Portfolio.tsx` | Page composition |
-| `components/HeroStudy.tsx` | Hero, navigation, and portrait interaction |
-| `components/SelectedWork.tsx` | Project previews and paper tear |
-| `components/StackPlotter.tsx` | Skills drawing and organized layout |
+| `components/PortfolioEdition.tsx` | Homepage composition |
+| `components/PortfolioGraphics.tsx` | Pixel opener and responsive hero artwork |
+| `components/EditionWork.tsx` | Rotating project deck and previews |
+| `components/StackExplorer.tsx` | Wireframe tool navigator |
+| `components/BuildProcess.tsx` | Scroll-linked process dial |
 | `components/ExperienceLab.tsx` | Interactive ERP walkthrough |
-| `components/RequestJourney.tsx` | Frame-driven request motion graphic |
 | `components/EducationContact.tsx` | Education and contact |
-| `app/portfolio-theme.css` | Semantic light/dark palette |
+| `app/globals.css` | Homepage light/dark palette and type tokens |
 | `app/design-tokens.css` | Shared layout, focus, and timing tokens |
 | `public/portraits/` | Full-resolution portrait assets |
 | `DESIGN.md` | Visual and interaction conventions |
 
 ## Interaction and accessibility
 
-Native links and buttons, keyboard focus indicators, labeled icon controls, mobile menu Escape handling, and live feedback support the main flows. System reduced-motion preferences bypass expressive transitions and smooth scrolling. Touch scrolling stays native. Portrait originals are preserved alongside the illustrated pin variants.
+Native links and buttons, keyboard focus indicators, labeled icon controls, mobile menu Escape handling, and live feedback support the main flows. System reduced-motion preferences bypass expressive transitions and smooth scrolling. Touch scrolling stays native. The illustrated portrait variants are available in the hero preview.
 
 ## Credits
 
