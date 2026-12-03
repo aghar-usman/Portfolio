@@ -1,5 +1,5 @@
-import Portfolio from "@/components/Portfolio";
+import PortfolioEdition from "@/components/PortfolioEdition";
 
 export default function Home() {
-  return <Portfolio />;
+  return <PortfolioEdition />;
 }
