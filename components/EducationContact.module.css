@@ -141,7 +141,7 @@
   width: min(100%, 410px);
   justify-self: end;
   margin: 0;
-  background: var(--section-alternate);
+  background: var(--surface);
   border: 1px solid var(--hair);
 }
 .portraitCard .portraitFrame { width: 100%; border: 0; }
@@ -153,9 +153,10 @@
   gap: 4px 16px;
   padding: 12px 14px;
   border-top: 1px solid var(--hair);
-  font-size: .83rem;
+  color: var(--text);
+  font-size: .875rem;
 }
-.portraitCard figcaption span:last-child { color: var(--muted); }
+.portraitCard figcaption span:last-child { color: var(--quiet); }
 @media (max-width: 640px) {
   .contactFeature { gap: 20px; }
   .portraitCard { justify-self: stretch; width: 100%; }
@@ -174,4 +175,12 @@
   .contactFoot a:first-child { border-top: 1px solid var(--hair); }
   .contactFoot a:nth-child(odd) { border-right: 1px solid var(--hair); }
   .socials a:nth-child(2) { border-top: 1px solid var(--hair); }
+}
+
+.college { min-width: 0; }
+.college h3 { overflow-wrap: anywhere; }
+.contact .footer { font-size: .8rem; }
+@media (max-width: 380px) {
+  .academic { grid-template-columns: 64px minmax(0, 1fr); gap: 16px; }
+  .college h3 { font-size: 1.4rem; }
 }

@@ -44,3 +44,9 @@
   from { opacity: .55; transform: translateY(6px); }
   to { opacity: 1; transform: none; }
 }
+
+@media (max-width: 480px) {
+  .caseStudy .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .caseStudy .flow li { font-size: .8125rem; overflow-wrap: anywhere; }
+  .caseStudy .presets button { font-size: .8125rem; white-space: normal; }
+}

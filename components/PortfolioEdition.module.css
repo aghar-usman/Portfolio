@@ -414,3 +414,6 @@
   .navReveal nav a { transition: transform .24s cubic-bezier(.22,1,.36,1), opacity .2s ease; }
   .menuGroup[data-open="false"] .navReveal nav a { transform: translateY(-5px); opacity: .5; }
 }
+.masthead, .heroFoot { font-size: .8125rem; }
+.layerButtons button { font-size: .8125rem; overflow-wrap: anywhere; }
+.masthead > *, .heroFoot > * { min-width: 0; overflow-wrap: anywhere; }

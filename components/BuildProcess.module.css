@@ -179,3 +179,8 @@
   .heading { grid-template-columns: 1fr; }
   .heading p { max-width: 34ch; }
 }
+
+@media (max-width: 480px) {
+  .steps h3 { overflow-wrap: anywhere; }
+  .meta { font-size: .8rem; }
+}

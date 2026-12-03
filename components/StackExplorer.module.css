@@ -102,3 +102,7 @@
 @media (pointer: coarse) {
   .toolPicker button { min-height: 44px; }
 }
+
+@media (max-width: 420px) {
+  .card h3 { font-size: clamp(1.75rem, 8vw, 2.25rem); overflow-wrap: anywhere; }
+}
