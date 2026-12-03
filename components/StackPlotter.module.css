@@ -9,3 +9,17 @@
 .eyebrow,.eyebrow>span{font-size:12px}.tile:nth-child(13):before{font-size:11px}.tile:nth-child(n+13){margin-top:24px}@media(max-width:600px){.skillName{font-size:13px}.foot button,.foot>a{font-size:13px}}
 
 :global(html[data-theme=night]) .skillIcon{color:color-mix(in srgb,var(--skill-color) 65%,#fdf5e8)}
+.stage .board {
+  padding: clamp(12px, 2.2vw, 28px);
+  border: 1px solid var(--plot-line);
+  background-image: radial-gradient(var(--plot-line) .75px, transparent 1px);
+  background-position: center;
+  background-size: 13px 13px;
+}
+.stage .tile { background: var(--paper, var(--plot-bg)); border-radius: 6px; }
+.stage .outline { stroke: var(--plot-line); }
+.stage .tile:focus-within { outline: 2px solid var(--plot-accent); }
+@media (max-width: 380px) {
+  .stage .board { padding: 8px; }
+  .stage .tile { padding-inline: 7px; }
+}

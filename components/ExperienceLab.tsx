@@ -40,7 +40,7 @@ export default function ExperienceLab() {
         <div className={s.presets}>{examples.map(q => <button type="button" key={q} disabled={busy} aria-pressed={question === q} onClick={() => { setQuestion(q); setError(""); setStep(0); setResult(null); }}>{q}</button>)}</div>
         {error && <p role="alert" id="erp-error">{error}</p>}
       </form>
-      <ol className={s.flow} aria-label="Request journey">{["Your question", "Generate SQL", "Safety check", "Answer"].map((label, i) => <li key={label} data-current={step === i + 1} data-done={step > i + 1}><span>{step > i + 1 ? <Check size={15} /> : i + 1}</span>{label}</li>)}</ol>
+      <ol className={s.flow} aria-label="Request journey">{["Your question", "Generate SQL", "Safety check", "Answer"].map((label, i) => <li key={label} aria-current={step === i + 1 ? "step" : undefined} data-current={step === i + 1} data-done={step > i + 1}><span>{step > i + 1 ? <Check size={15} /> : i + 1}</span>{label}</li>)}</ol>
       <div className={s.journey} aria-hidden="true" inert>{step>0&&animateRequest&&<RequestJourney blocked={!!result?.blocked} run={runCount}/>}</div>
       <p className={s.narration} role="status" aria-live="polite">{phaseCopy[step]}</p>
       <div className={s.output}>

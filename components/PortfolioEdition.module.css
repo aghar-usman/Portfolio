@@ -72,8 +72,6 @@
 .projectIndex button[aria-pressed="true"] span { color: #425337; }
 .projectIndex button:hover:not([aria-pressed="true"]) { background: #25382d; }
 .project { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, .65fr); gap: clamp(22px, 4vw, 55px); align-items: start; }
-.projectMedia { position: relative; isolation: isolate; aspect-ratio: 1.48; overflow: hidden; background: #cbd2c3; }
-.projectMedia img { object-fit: cover; object-position: top; }
 .projectArtwork { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: end; padding: clamp(20px, 4vw, 55px); color: #202b20; background: repeating-linear-gradient(110deg, transparent 0 28px, #1b432427 29px 30px), #c9dbb3; }
 
 .projectArtwork span { font: 400 clamp(3.2rem, 10vw, 9rem)/1 var(--display); letter-spacing: -.05em; }
@@ -205,3 +203,120 @@
   .fieldToggle { inset-block-start: 61px; }
 }
 @media (prefers-reduced-motion: reduce) { .fieldToggle { display: none; } }
+/* The same dot grid connects the chapters, with a distinct trace for each. */
+.edition :is(:global(#skills), :global(#experience), :global(#education), :global(#contact)) {
+  position: relative;
+  isolation: isolate;
+  scroll-margin-top: 0;
+}
+.edition :is(:global(#skills), :global(#experience), :global(#education), :global(#contact))::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: clamp(48px, 11vw, 152px);
+  background-image: radial-gradient(var(--pixel-faint) 1px, transparent 1.35px);
+  background-size: 8px 8px;
+  mask-image: linear-gradient(173deg, #000 4%, transparent 64%);
+  opacity: .7;
+  pointer-events: none;
+}
+.edition :global(#skills)::before { mask-image: linear-gradient(187deg, #000 4%, transparent 64%); }
+.edition :global(#contact)::before { mask-image: linear-gradient(160deg, transparent 25%, #000 52%, transparent 86%); }
+.edition :global(#contact) {
+  --paper: var(--contact-ground, #16251e);
+  --ink: #eef1e8;
+  --muted: #bdccbf;
+  --red-text: #d3ef8d;
+  --border: #728472;
+  --hair: #576d5f;
+  --edition-action: #d3ef8d;
+  --edition-action-label: #16251e;
+  --pixel-faint: #92ad87;
+}
+.edition :is(:global(#stack-heading), :global(#experience-title), :global(#education-title), :global(#contact-title)) {
+  text-wrap: balance;
+}
+.workHead .byline { color: var(--accent); }
+@media (prefers-reduced-motion: no-preference) {
+  .projectMedia::after { animation: scan-frame .65s ease-out both; }
+}
+@keyframes scan-frame {
+  0% { transform: translateY(-12%); opacity: .74; }
+  100% { transform: translateY(0); opacity: 0; }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .edition :is(:global(#stack-heading), :global(#experience-title), :global(#education-title), :global(#contact-title)) {
+      animation: entry linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 26%;
+    }
+  }
+}
+
+.previewButton {
+  position: absolute; z-index: 2; right: 12px; bottom: 12px;
+  border: 1px solid var(--line); background: var(--canvas); color: var(--text);
+  min-height: 44px; display: flex; align-items: center; gap: 7px;
+  padding: 0 11px; font-size: .8rem;
+}
+.previewButton:hover { background: var(--accent); color: var(--canvas); }
+.previewDialog {
+  width: min(1100px, calc(100% - 28px));
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  border: 1px solid var(--line);
+  background: var(--canvas);
+  color: var(--text);
+}
+.previewDialog::backdrop { background: #07110ddb; }
+.previewDialog form {
+  position: sticky; top: 0; z-index: 2; background: var(--canvas);
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  margin: 0; padding: 8px 16px; border-bottom: 1px solid var(--line);
+}
+.previewDialog form button {
+  border: 1px solid var(--line); background: none; color: inherit;
+  display: flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 10px;
+}
+.previewDialog img { display: block; width: 100%; height: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  .previewDialog[open] { animation: entry .3s cubic-bezier(.22,1,.36,1) both; }
+}
+
+.projectDeck {
+  position: relative;
+  min-width: 0;
+  aspect-ratio: 1.37;
+  isolation: isolate;
+  touch-action: pan-y pinch-zoom;
+  background: radial-gradient(#9cb39447 1px, transparent 1.2px) center / 14px 14px;
+  overflow: clip;
+}
+.deckCard {
+  position: absolute;
+  left: 50%; top: 48%; width: 64%; aspect-ratio: 1.58;
+  padding: 0; display: block;
+  border: 1px solid #829481; border-radius: 8px;
+  color: #18251a; background: #d4e1c4; overflow: hidden;
+  box-shadow: 0 18px 48px #07110d80;
+}
+.deckCard[data-position="0"] { z-index: 3; transform: translate(-50%, -50%) rotate(-3deg); opacity: 1; }
+.deckCard[data-position="1"] { z-index: 2; transform: translate(-20%, -48%) rotate(15deg) scale(.69); opacity: .75; }
+.deckCard[data-position="2"] { z-index: 1; transform: translate(-80%, -48%) rotate(-17deg) scale(.69); opacity: .7; }
+.deckCard img { object-fit: cover; object-position: top; }
+.deckCard .projectArtwork { text-align: left; }
+.deckCard .projectArtwork span { font-size: clamp(1.8rem, 5vw, 5rem); }
+.projectDeck .previewButton { bottom: 10px; right: 10px; }
+@media (prefers-reduced-motion: no-preference) {
+  .deckCard { transition: transform .65s cubic-bezier(.22,1,.36,1), opacity .4s; }
+  .deckCard[data-position="1"]:hover { transform: translate(-15%, -50%) rotate(11deg) scale(.73); }
+  .deckCard[data-position="2"]:hover { transform: translate(-85%, -50%) rotate(-12deg) scale(.73); }
+}
+@media (max-width: 760px) {
+  .projectDeck { aspect-ratio: 1.5; }
+  .deckCard { width: 79%; left: 50%; top: 46%; }
+  .deckCard[data-position="0"] { transform: translate(-50%, -50%) rotate(-2deg); }
+  .projectDeck .previewButton { bottom: 3px; right: 3px; }
+}

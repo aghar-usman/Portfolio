@@ -1,14 +1,24 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
-import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Maximize2, X } from "lucide-react";
 import { projects } from "@/data";
 import s from "./PortfolioEdition.module.css";
 
+const previews = [
+  { src: "/suen-studio-preview.jpg", alt: "SU·EN Studio architecture portfolio homepage", width: 1600, height: 1000 },
+  { src: "/portfolio-landing.webp", alt: "AUKT landing page with green pixel traces and the From interface to database headline", width: 1200, height: 683 },
+] as const;
+
 export default function SelectedWork() {
   const [active, setActive] = useState(0);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const swiped = useRef(false);
+  const gesture = useRef<{ x: number; y: number; id: number } | null>(null);
+  const indexButtons = useRef<Array<HTMLButtonElement | null>>([]);
   const project = projects[active];
+  const preview = previews[active];
 
   function step(direction: number) {
     setActive(index => (index + direction + projects.length) % projects.length);
@@ -25,19 +35,62 @@ export default function SelectedWork() {
         </div>
       </div>
       <ul className={s.projectIndex} aria-label="Select a project">
-        {projects.map((item, index) => <li key={item.name}><button type="button" aria-pressed={index === active} onClick={() => setActive(index)}><span aria-hidden="true">0{index + 1}</span>{item.name}</button></li>)}
+        {projects.map((item, index) => <li key={item.name}><button
+          type="button"
+          ref={button => { indexButtons.current[index] = button; }}
+          aria-pressed={index === active}
+          onClick={() => setActive(index)}
+          onKeyDown={event => {
+            if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+            event.preventDefault();
+            const last = projects.length - 1;
+            const next = event.key === "Home" ? 0 : event.key === "End" ? last :
+              (index + (event.key === "ArrowRight" ? 1 : -1) + projects.length) % projects.length;
+            setActive(next);
+            indexButtons.current[next]?.focus();
+          }}
+        ><span aria-hidden="true">0{index + 1}</span>{item.name}</button></li>)}
       </ul>
       <p className="sr-only" role="status">{project.name}, project {active + 1} of {projects.length}</p>
-      <article key={project.name} className={s.project} aria-labelledby="current-project">
-        <div className={s.projectMedia} data-project={active}>
-          {active === 0 ? <Image src="/suen-studio-preview.jpg" alt="SU·EN Studio architecture portfolio homepage" fill sizes="(max-width: 760px) 100vw, 55vw" /> :
-            project.currentPage ? <Image src="/portfolio-landing.webp" alt="AUKT landing page with a full-width green pixel field and the From interface to database headline" fill sizes="(max-width: 760px) 100vw, 55vw" /> :
-            <div className={s.projectArtwork} aria-hidden="true">
-              <span>AgriLeaf</span>
-              <small>Plant health / Soil readings</small>
-            </div>}
+      <article className={s.project} aria-labelledby="current-project">
+        <div className={s.projectDeck}
+          onPointerDown={event => {
+            swiped.current = false;
+            if (event.pointerType !== "touch") return;
+            gesture.current = { x: event.clientX, y: event.clientY, id: event.pointerId };
+          }}
+          onPointerCancel={() => { gesture.current = null; }}
+          onPointerUp={event => {
+            const start = gesture.current;
+            gesture.current = null;
+            if (start?.id !== event.pointerId) return;
+            const dx = event.clientX - start.x;
+            const dy = event.clientY - start.y;
+            if (Math.abs(dx) > 52 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+              swiped.current = true;
+              step(dx < 0 ? 1 : -1);
+            }
+          }}>
+          {projects.map((item, index) => {
+            const image = previews[index];
+            const position = (index - active + projects.length) % projects.length;
+            return <button type="button" key={item.name} className={s.deckCard} data-position={position}
+              aria-label={position === 0 && image ? `Enlarge ${item.name} preview` : `Show ${item.name}`}
+              aria-disabled={position === 0 && !image ? true : undefined}
+              onClick={event => {
+                if (event.detail > 0 && swiped.current) return;
+                if (position !== 0) setActive(index);
+                else if (image) dialog.current?.showModal();
+              }}>
+              {image ? <Image src={image.src} alt="" draggable={false} fill sizes="(max-width: 760px) 74vw, 40vw" /> :
+                <span className={s.projectArtwork}><span>AgriLeaf</span><small>Plant health / Soil readings</small></span>}
+            </button>;
+          })}
+          {preview && <button className={s.previewButton} type="button" onClick={() => dialog.current?.showModal()}>
+            <Maximize2 size={16} aria-hidden="true" /> Enlarge preview
+          </button>}
         </div>
-        <div className={s.projectCopy}>
+        <div key={project.name} className={s.projectCopy}>
           <p className={s.byline}>{project.period}</p>
           <h3 id="current-project">{project.name}</h3>
           <p>{project.tagline}</p>
@@ -49,6 +102,12 @@ export default function SelectedWork() {
           </div>
         </div>
       </article>
+      {preview && <dialog className={s.previewDialog} ref={dialog} aria-labelledby="preview-title" onClick={event => {
+        if (event.target === event.currentTarget) event.currentTarget.close();
+      }}>
+        <form method="dialog"><strong id="preview-title">{project.name} preview</strong><button type="submit"><X size={16} aria-hidden="true" /> Close</button></form>
+        <Image src={preview.src} alt={preview.alt} width={preview.width} height={preview.height} sizes="(max-width: 1100px) 100vw, 1100px" />
+      </dialog>}
     </div>
   </section>;
 }

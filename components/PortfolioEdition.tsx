@@ -4,7 +4,8 @@ import { contact, profile } from "@/data";
 import { LayerExplorer, PortfolioHeader } from "./PortfolioControls";
 import { PixelField, PixelOpener } from "./PortfolioGraphics";
 import SelectedWork from "./EditionWork";
-import StackPlotter from "./StackPlotter";
+import BuildProcess from "./BuildProcess";
+import StackExplorer from "./StackExplorer";
 import ExperienceLab from "./ExperienceLab";
 import EducationContact from "./EducationContact";
 import s from "./PortfolioEdition.module.css";
@@ -38,7 +39,8 @@ export default function Portfolio() {
         </div>
       </section>
       <SelectedWork />
-      <StackPlotter />
+      <BuildProcess />
+      <StackExplorer />
       <ExperienceLab />
       <EducationContact />
     </main>

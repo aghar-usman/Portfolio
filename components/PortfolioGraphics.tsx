@@ -27,7 +27,7 @@ export function PixelOpener() {
 
     let seen = false;
     try { seen = Boolean(sessionStorage.getItem("aukt-swarm-intro")); } catch { /* Storage is optional. */ }
-    if (seen && replays === 0) return;
+    if (replays === 0 && (seen || location.hash)) return;
 
     let frame = 0;
     let start = 0;
@@ -40,16 +40,16 @@ export function PixelOpener() {
     context.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const mask = document.createElement("canvas");
-    mask.width = Math.min(620, width * .86);
+    mask.width = Math.round(Math.min(275, width * .63, height * .57));
     mask.height = Math.round(mask.width * .35);
     const stencil = mask.getContext("2d", { willReadFrequently: true });
     if (!stencil) return;
-    stencil.font = `900 ${Math.floor(mask.width * .30)}px Arial`;
+    stencil.font = `900 ${Math.floor(mask.width * .27)}px Arial`;
     stencil.textAlign = "center";
     stencil.textBaseline = "middle";
     stencil.fillText("AUKT.", mask.width / 2, mask.height * .56);
     const { data } = stencil.getImageData(0, 0, mask.width, mask.height);
-    const spacing = Math.max(3, Math.round(mask.width / 115));
+    const spacing = Math.max(2, Math.round(mask.width / 125));
     const shards: Array<{ x: number; y: number }> = [];
     for (let y = 0; y < mask.height; y += spacing) {
       for (let x = 0; x < mask.width; x += spacing) {
@@ -58,55 +58,132 @@ export function PixelOpener() {
     }
     if (!shards.length) return;
 
+    const cx = width / 2;
+    const cy = height / 2;
+    const badgeSize = Math.min(260, width * .6, height * .5);
+    const badgeGradient = context.createLinearGradient(cx - badgeSize / 2, cy - badgeSize / 2, cx + badgeSize / 2, cy + badgeSize / 2);
+    badgeGradient.addColorStop(0, "#a4d77b");
+    badgeGradient.addColorStop(.27, "#41694b");
+    badgeGradient.addColorStop(.7, "#203e2d");
+    badgeGradient.addColorStop(1, "#79a862");
+    const backdrop = context.createRadialGradient(cx, cy, 0, cx, cy, Math.max(width, height) * .7);
+    backdrop.addColorStop(0, "#213427");
+    backdrop.addColorStop(1, "#0e1812");
+    const pixels = shards.map((point, index) => {
+      const seed = random(index + 2);
+      const lane = (index % 3 - 1) * badgeSize * .19;
+      const travel = (seed - .5) * badgeSize * 1.9;
+      return {
+        x: point.x + cx - mask.width / 2,
+        y: point.y + cy - mask.height / 2,
+        startX: random(index * 3 + 21) * width,
+        startY: random(index * 5 + 31) * height,
+        traceX: cx + travel,
+        traceY: cy + lane + Math.abs(travel) * .23,
+        delay: seed * 110,
+        color: seed > .83 ? "#f5ffe2" : "#d3ef8d",
+      };
+    });
+
     function stop() {
       cancelAnimationFrame(frame);
       element?.removeAttribute("data-running");
     }
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") stop();
+    }
     function draw(time: number) {
       if (!element || !context) return;
-      start ||= time;
+      if (!start) {
+        start = time;
+        try { sessionStorage.setItem("aukt-swarm-intro", "1"); } catch { /* Storage is optional. */ }
+      }
       const elapsed = time - start;
-      if (elapsed >= 1460) { stop(); return; }
-      const fade = 1 - ease((elapsed - 1130) / 330);
-      context.globalAlpha = 1;
+      if (elapsed >= 1790) { stop(); return; }
+
       context.clearRect(0, 0, width, height);
-      context.fillStyle = `rgb(20 39 29 / ${fade})`;
+      context.save();
+      const exit = ease((elapsed - 1300) / 490);
+      if (exit > 0) {
+        const edge = -70 + (width + 240) * exit;
+        context.beginPath();
+        context.moveTo(edge, 0);
+        context.lineTo(width, 0);
+        context.lineTo(width, height);
+        context.lineTo(edge - 140, height);
+        context.closePath();
+        context.clip();
+      }
+      context.fillStyle = backdrop;
       context.fillRect(0, 0, width, height);
-      context.globalAlpha = fade;
-      const radius = Math.min(width, height) * .19;
-      const cx = width / 2;
-      const cy = height / 2;
-      shards.forEach((point, index) => {
-        const seed = random(index + 2);
-        const track = (index % 3 - 1) * radius * .39;
-        const travel = (seed - .5) * radius * 4;
-        const arrive = ease((elapsed - seed * 110) / 450);
-        const resolve = ease((elapsed - 370 - seed * 170) / 470);
-        const scatterX = random(index * 3 + 21) * width;
-        const scatterY = random(index * 5 + 31) * height;
-        const x = scatterX + (cx + travel - scatterX) * arrive;
-        const y = scatterY + (cy + (track + Math.abs(travel) * .29) - scatterY) * arrive;
-        const targetX = cx - mask.width / 2 + point.x;
-        const targetY = cy - mask.height / 2 + point.y;
-        context.fillStyle = seed > .87 ? "#f1f7e1" : "#c7eb82";
-        context.fillRect(Math.round(x + (targetX - x) * resolve), Math.round(y + (targetY - y) * resolve), spacing - 1, spacing - 1);
-      });
+
+      context.fillStyle = "#a4d77b";
+      context.globalAlpha = .14;
+      for (let y = 13; y < height; y += 23) {
+        for (let x = 13; x < width; x += 23) context.fillRect(x, y, 1.2, 1.2);
+      }
+
+      const stamp = ease((elapsed - 490) / 370);
+      const size = badgeSize * (.8 + .2 * stamp);
+      const left = cx - size / 2;
+      const top = cy - size / 2;
+      context.globalAlpha = stamp;
+      context.beginPath();
+      context.roundRect(left, top, size, size, size * .21);
+      context.fillStyle = badgeGradient;
+      context.fill();
+      context.lineWidth = 1.5;
+      context.strokeStyle = "#bedb9c";
+      context.stroke();
+
+      context.save();
+      context.clip();
+      const scan = ease((elapsed - 790) / 380);
+      const light = context.createLinearGradient(left - size, 0, left + size * 2, size * .45);
+      const middle = .05 + .9 * scan;
+      light.addColorStop(Math.max(0, middle - .15), "#e7ffbe00");
+      light.addColorStop(middle, "#e7ffbe60");
+      light.addColorStop(Math.min(1, middle + .15), "#e7ffbe00");
+      context.fillStyle = light;
+      context.fillRect(left, top, size, size);
+      context.restore();
+
+      context.globalAlpha = 1;
+      for (const pixel of pixels) {
+        const arrive = ease((elapsed - pixel.delay) / 420);
+        const resolve = ease((elapsed - 370 - pixel.delay) / 425);
+        const x = pixel.startX + (pixel.traceX - pixel.startX) * arrive;
+        const y = pixel.startY + (pixel.traceY - pixel.startY) * arrive;
+        context.fillStyle = pixel.color;
+        context.fillRect(Math.round(x + (pixel.x - x) * resolve), Math.round(y + (pixel.y - y) * resolve), spacing - 1, spacing - 1);
+      }
+
+      if (exit > 0 && exit < 1) {
+        context.strokeStyle = "#d3ef8d";
+        context.lineWidth = 3;
+        context.beginPath();
+        context.moveTo(-69 + (width + 240) * exit, 0);
+        context.lineTo(-209 + (width + 240) * exit, height);
+        context.stroke();
+      }
+      context.restore();
       frame = requestAnimationFrame(draw);
     }
 
-    try { sessionStorage.setItem("aukt-swarm-intro", "1"); } catch { /* Storage is optional. */ }
     element.dataset.running = "";
     frame = requestAnimationFrame(draw);
     reduced.addEventListener("change", stop);
     document.addEventListener("visibilitychange", stop);
     document.addEventListener("focusin", stop, { once: true });
     window.addEventListener("resize", stop, { once: true });
+    document.addEventListener("keydown", onKey);
     return () => {
       stop();
       reduced.removeEventListener("change", stop);
       document.removeEventListener("visibilitychange", stop);
       document.removeEventListener("focusin", stop);
       window.removeEventListener("resize", stop);
+      document.removeEventListener("keydown", onKey);
     };
   }, [replays]);
 

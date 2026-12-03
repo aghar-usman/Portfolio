@@ -18,7 +18,7 @@ export default function EducationContact(){
   async function copyEmail(){try{await navigator.clipboard.writeText(contact.email);setCopyState("copied");}catch{setCopyState("failed");}}
   return <>
     <section id="education" className={s.education} aria-labelledby="education-title"><div className={s.wrap}>
-      <div className={s.sectionHead}><h2 id="education-title">The foundation.</h2><p>Education, curiosity,<br/>and learning by building.</p></div>
+      <div className={s.sectionHead}><h2 id="education-title">Education.</h2><p>Engineering, coursework, and a state-level hackathon.</p></div>
       <div className={s.record}>
         <div className={s.recordTop}><span>Education / 2021—2025</span><span>Hassan, Karnataka</span></div>
         <div className={s.academic}>

@@ -6,6 +6,7 @@ import s from "./PortfolioEdition.module.css";
 
 const navigation = [
   ["#projects", "Work"],
+  ["#process", "Process"],
   ["#skills", "Stack"],
   ["#experience", "Experience"],
   ["#education", "Education"],

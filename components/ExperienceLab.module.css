@@ -13,3 +13,23 @@
 
 .context,.work .context{font-size:13px}.help,.labHead,.output h3 span,.query>p,.foot{font-size:13px;line-height:1.6}
 @media(max-width:560px){.caseStudy .context{font-size:12px}.caseStudy .work details{border-top:0}.labHead{border-bottom:0}.output h3{flex-wrap:wrap;row-gap:4px}.caseStudy .lab{border-radius:10px}.foot{flex-wrap:wrap}.foot span{max-width:none}.flow li{font-size:12px}}
+.caseStudy .labHead { border-bottom: 1px solid var(--hair); }
+.caseStudy .flow li::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -2px;
+  height: 2px;
+  background: var(--accent, var(--red-text));
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.caseStudy .flow li:is([data-current="true"], [data-done="true"]) { border-color: var(--hair); }
+.caseStudy .flow li:is([data-current="true"], [data-done="true"])::after { transform: scaleX(1); }
+.caseStudy .flow li:is([data-current="true"], [data-done="true"]) > span {
+  background: var(--edition-action, var(--red));
+  color: var(--edition-action-label, #fff);
+  border-color: transparent;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .caseStudy .flow li::after { transition: transform .36s cubic-bezier(.22,1,.36,1); }
+}
