@@ -6,12 +6,15 @@ import { PixelField, PixelOpener } from "./PortfolioGraphics";
 import SelectedWork from "./EditionWork";
 import BuildProcess from "./BuildProcess";
 import StackExplorer from "./StackExplorer";
+import SmoothScroll from "./SmoothScroll";
 import ExperienceLab from "./ExperienceLab";
 import EducationContact from "./EducationContact";
 import s from "./PortfolioEdition.module.css";
 
 export default function Portfolio() {
   return <div className={s.edition}>
+    <SmoothScroll nativeAnchors />
+    <canvas id="aukt-opener" className={s.pixelIntro} aria-hidden="true" />
     <a className="skip" href="#main">Skip to content</a>
 
     <PortfolioHeader />
@@ -32,6 +35,7 @@ export default function Portfolio() {
             </div>
             <div className={s.visual}>
 
+              <div className={s.mobileFieldSpace} data-mobile-pixel-stage aria-hidden="true"><span>Tap the pixels</span></div>
               <LayerExplorer />
             </div>
           </div>

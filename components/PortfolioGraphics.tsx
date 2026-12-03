@@ -15,11 +15,10 @@ function ease(value: number) {
 }
 
 export function PixelOpener() {
-  const canvas = useRef<HTMLCanvasElement>(null);
   const [replays, setReplays] = useState(0);
 
   useEffect(() => {
-    const element = canvas.current;
+    const element = document.querySelector<HTMLCanvasElement>("#aukt-opener");
     const context = element?.getContext("2d");
     if (!element || !context) return;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -34,13 +33,14 @@ export function PixelOpener() {
     const width = element.clientWidth;
     const height = element.clientHeight;
     if (!width || !height) return;
-    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const compact = width <= 760;
+    const dpr = Math.min(devicePixelRatio || 1, compact ? 1.35 : 2);
     element.width = Math.round(width * dpr);
     element.height = Math.round(height * dpr);
     context.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const mask = document.createElement("canvas");
-    mask.width = Math.round(Math.min(275, width * .63, height * .57));
+    mask.width = Math.round(Math.min(275, width * (compact ? .73 : .63), height * .57));
     mask.height = Math.round(mask.width * .35);
     const stencil = mask.getContext("2d", { willReadFrequently: true });
     if (!stencil) return;
@@ -49,7 +49,7 @@ export function PixelOpener() {
     stencil.textBaseline = "middle";
     stencil.fillText("AUKT.", mask.width / 2, mask.height * .56);
     const { data } = stencil.getImageData(0, 0, mask.width, mask.height);
-    const spacing = Math.max(2, Math.round(mask.width / 125));
+    const spacing = Math.max(compact ? 3 : 2, Math.round(mask.width / 125));
     const shards: Array<{ x: number; y: number }> = [];
     for (let y = 0; y < mask.height; y += spacing) {
       for (let x = 0; x < mask.width; x += spacing) {
@@ -59,8 +59,8 @@ export function PixelOpener() {
     if (!shards.length) return;
 
     const cx = width / 2;
-    const cy = height / 2;
-    const badgeSize = Math.min(260, width * .6, height * .5);
+    const cy = height * (compact ? .45 : .5);
+    const badgeSize = Math.min(260, width * (compact ? .69 : .6), height * .5);
     const badgeGradient = context.createLinearGradient(cx - badgeSize / 2, cy - badgeSize / 2, cx + badgeSize / 2, cy + badgeSize / 2);
     badgeGradient.addColorStop(0, "#a4d77b");
     badgeGradient.addColorStop(.27, "#41694b");
@@ -77,7 +77,7 @@ export function PixelOpener() {
         x: point.x + cx - mask.width / 2,
         y: point.y + cy - mask.height / 2,
         startX: random(index * 3 + 21) * width,
-        startY: random(index * 5 + 31) * height,
+        startY: compact ? cy + (index % 2 ? -1 : 1) * (height * .2 + random(index + 31) * height * .28) : random(index * 5 + 31) * height,
         traceX: cx + travel,
         traceY: cy + lane + Math.abs(travel) * .23,
         delay: seed * 110,
@@ -99,18 +99,28 @@ export function PixelOpener() {
         try { sessionStorage.setItem("aukt-swarm-intro", "1"); } catch { /* Storage is optional. */ }
       }
       const elapsed = time - start;
-      if (elapsed >= 1790) { stop(); return; }
+      const revealAt = compact ? 1070 : 1300;
+      const revealDuration = compact ? 480 : 490;
+      if (elapsed >= revealAt + revealDuration) { stop(); return; }
 
       context.clearRect(0, 0, width, height);
       context.save();
-      const exit = ease((elapsed - 1300) / 490);
+      const exit = ease((elapsed - revealAt) / revealDuration);
+      const slant = compact ? 34 : 140;
+      const edge = compact ? height + slant - (height + slant * 2) * exit : -70 + (width + 240) * exit;
       if (exit > 0) {
-        const edge = -70 + (width + 240) * exit;
         context.beginPath();
-        context.moveTo(edge, 0);
-        context.lineTo(width, 0);
-        context.lineTo(width, height);
-        context.lineTo(edge - 140, height);
+        if (compact) {
+          context.moveTo(0, 0);
+          context.lineTo(width, 0);
+          context.lineTo(width, edge - slant);
+          context.lineTo(0, edge);
+        } else {
+          context.moveTo(edge, 0);
+          context.lineTo(width, 0);
+          context.lineTo(width, height);
+          context.lineTo(edge - slant, height);
+        }
         context.closePath();
         context.clip();
       }
@@ -162,8 +172,8 @@ export function PixelOpener() {
         context.strokeStyle = "#d3ef8d";
         context.lineWidth = 3;
         context.beginPath();
-        context.moveTo(-69 + (width + 240) * exit, 0);
-        context.lineTo(-209 + (width + 240) * exit, height);
+        context.moveTo(compact ? 0 : edge + 1, compact ? edge - 1 : 0);
+        context.lineTo(compact ? width : edge - slant + 1, compact ? edge - slant - 1 : height);
         context.stroke();
       }
       context.restore();
@@ -176,6 +186,7 @@ export function PixelOpener() {
     document.addEventListener("visibilitychange", stop);
     document.addEventListener("focusin", stop, { once: true });
     window.addEventListener("resize", stop, { once: true });
+    document.addEventListener("pointerdown", stop, { passive: true, once: true });
     document.addEventListener("keydown", onKey);
     return () => {
       stop();
@@ -183,11 +194,12 @@ export function PixelOpener() {
       document.removeEventListener("visibilitychange", stop);
       document.removeEventListener("focusin", stop);
       window.removeEventListener("resize", stop);
+      document.removeEventListener("pointerdown", stop);
       document.removeEventListener("keydown", onKey);
     };
   }, [replays]);
 
-  return <><canvas ref={canvas} className={s.pixelIntro} aria-hidden="true" /><button type="button" className={s.replayIntro} onClick={() => setReplays(value => value + 1)}>Replay intro</button></>;
+  return <button type="button" className={s.replayIntro} onClick={() => setReplays(value => value + 1)}>Replay intro</button>;
 }
 
 export function PixelField() {
@@ -206,6 +218,8 @@ export function PixelField() {
     let elapsed = phase.current;
     let visible = true;
     let pointer: { x: number; y: number } | null = null;
+    const stage = section.querySelector<HTMLElement>("[data-mobile-pixel-stage]");
+    let pulse: { x: number; y: number; start: number } | null = null;
     let particles: Array<{ x: number; y: number; dx: number; dy: number; delay: number; tone: number; weight: number }> = [];
     let width = 0;
     let height = 0;
@@ -216,7 +230,9 @@ export function PixelField() {
     function draw(time: number) {
       frame = 0;
       if (!context || !width || !height) return;
-      const animate = !reduced.matches && !paused && visible && !document.hidden;
+      const canAnimate = !reduced.matches && !paused && visible && !document.hidden;
+      const animate = canAnimate && (!mobile || elapsed < 1250 || pulse !== null);
+      if (pulse && time - pulse.start > 580) pulse = null;
       if (animate && last) elapsed += Math.min(time - last, 34);
       last = animate ? time : 0;
       phase.current = paused ? 1900 : elapsed;
@@ -226,7 +242,7 @@ export function PixelField() {
         context.fillStyle = tone ? dense : light;
         for (const dot of particles) {
           if (dot.tone !== tone) continue;
-          const flow = animate ? 1 - ease((elapsed - dot.delay) / 970) : 0;
+          const flow = canAnimate ? 1 - ease((elapsed - dot.delay) / (mobile ? 660 : 970)) : 0;
           let x = dot.x + dot.dx * flow;
           let y = dot.y + dot.dy * flow;
           if (animate && pointer) {
@@ -239,8 +255,9 @@ export function PixelField() {
               y += dy / distance * push;
             }
           }
-          const signal = animate && tone ? (x / width + y / height - elapsed * .00048) % 1 : 0;
-          context.globalAlpha = dot.weight * (signal > .03 && signal < .075 ? .55 : 1);
+          const ripple = pulse && canAnimate ? Math.max(0, 1 - Math.abs(Math.hypot(x - pulse.x, y - pulse.y) - (time - pulse.start) * .38) / 22) : 0;
+          const signal = animate && !mobile && tone ? (x / width + y / height - elapsed * .00048) % 1 : 0;
+          context.globalAlpha = Math.min(1, dot.weight * (signal > .03 && signal < .075 ? .55 : 1) + ripple * .48);
           const size = tone ? (mobile ? 1.8 : 2.15) : 1.45;
           context.fillRect(Math.round(x), Math.round(y), size, size);
         }
@@ -257,11 +274,17 @@ export function PixelField() {
 
     function resize() {
       if (!element || !context) return;
+      const heroBounds = section?.getBoundingClientRect();
+      mobile = (heroBounds?.width ?? 0) <= 760;
+      if (mobile && heroBounds && stage) {
+        const art = stage.getBoundingClientRect();
+        section?.style.setProperty("--mobile-field-top", `${art.top - heroBounds.top}px`);
+        section?.style.setProperty("--mobile-field-height", `${art.height}px`);
+      }
       const bounds = element.getBoundingClientRect();
       width = bounds.width;
       height = bounds.height;
-      mobile = width < 761;
-      const scale = Math.min(devicePixelRatio || 1, 1.75);
+      const scale = Math.min(devicePixelRatio || 1, mobile ? 1.25 : 1.75);
       element.width = Math.round(width * scale);
       element.height = Math.round(height * scale);
       context.setTransform(scale, 0, 0, scale, 0, 0);
@@ -270,14 +293,14 @@ export function PixelField() {
       dense = styles.getPropertyValue("--pixel-strong").trim();
       particles = [];
       const step = mobile ? 7 : 6;
-      const artwork = Math.min(width * (mobile ? .92 : .58), height * (mobile ? .56 : 1.14));
-      const left = width - artwork * .92;
-      const top = height * (mobile ? .27 : .015);
+      const artwork = mobile ? width * .8 : Math.min(width * .58, height * 1.14);
+      const left = mobile ? width * .16 : width - artwork * .92;
+      const top = mobile ? -height * .05 : height * .015;
 
       for (let y = step; y < height; y += step) {
         for (let x = step; x < width; x += step) {
           const u = (x - left) / artwork;
-          const v = (y - top) / artwork;
+          const v = (y - top) / (mobile ? height * .91 : artwork);
           const branch = u >= -.05 && u <= 1.12 && [0, 1, 2].some(index => {
             const lane = .28 + index * .184;
             const bend = Math.max(0, Math.min(.28, (u - .24 - index * .06) * .67));
@@ -291,9 +314,9 @@ export function PixelField() {
             x, y,
             dx: (seed - .5) * width * .62,
             dy: (random(x + y * 7) - .5) * height * .63,
-            delay: seed * 520,
+            delay: seed * (mobile ? 280 : 520),
             tone: branch ? 1 : 0,
-            weight: branch ? fade * (mobile ? .25 : .92) : .55,
+            weight: branch ? fade * (mobile ? .82 : .92) : .55,
           });
         }
       }
@@ -306,17 +329,27 @@ export function PixelField() {
       pointer = { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
     };
     const leave = () => { pointer = null; };
+    const tap = (event: PointerEvent) => {
+      if (!mobile || event.pointerType !== "touch" || reduced.matches || paused || (event.target as Element).closest("a, button")) return;
+      const box = element.getBoundingClientRect();
+      const x = event.clientX - box.left, y = event.clientY - box.top;
+      if (x < 0 || y < 0 || x > box.width || y > box.height) return;
+      pulse = { x, y, start: performance.now() };
+      refresh();
+    };
     const dimensions = new ResizeObserver(resize);
     const intersection = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       refresh();
     });
     const theme = new MutationObserver(resize);
-    dimensions.observe(element);
+    dimensions.observe(section);
+    if (stage) dimensions.observe(stage);
     intersection.observe(element);
     theme.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     section.addEventListener("pointermove", move);
     section.addEventListener("pointerleave", leave);
+    section.addEventListener("pointerup", tap, { passive: true });
     reduced.addEventListener("change", refresh);
     document.addEventListener("visibilitychange", refresh);
     resize();
@@ -327,6 +360,7 @@ export function PixelField() {
       theme.disconnect();
       section.removeEventListener("pointermove", move);
       section.removeEventListener("pointerleave", leave);
+      section.removeEventListener("pointerup", tap);
       reduced.removeEventListener("change", refresh);
       document.removeEventListener("visibilitychange", refresh);
     };

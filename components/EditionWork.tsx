@@ -102,7 +102,7 @@ export default function SelectedWork() {
           </div>
         </div>
       </article>
-      {preview && <dialog className={s.previewDialog} ref={dialog} aria-labelledby="preview-title" onClick={event => {
+      {preview && <dialog className={s.previewDialog} ref={dialog} data-lenis-prevent aria-labelledby="preview-title" onClick={event => {
         if (event.target === event.currentTarget) event.currentTarget.close();
       }}>
         <form method="dialog"><strong id="preview-title">{project.name} preview</strong><button type="submit"><X size={16} aria-hidden="true" /> Close</button></form>
