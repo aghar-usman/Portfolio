@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+
 import type { ComponentPropsWithoutRef } from "react";
 import s from "./skiper40.module.css";
 type LinkProps = ComponentPropsWithoutRef<"a"> & { href: string };
@@ -11,7 +11,7 @@ function AnimatedLink({ children, className = "", variant = "forward", rel, targ
     className: `${s.link} ${s[variant]} ${className}`,
     children: <><span className={s.label}>{children}</span>{variant !== "plain" && <svg className={s.arrow} fill="none" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.004 9.166 9.337.833m0 0v8.333m0-8.333H1.004" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" /></svg>}</>,
   };
-  return variant === "plain" ? <Link {...shared} /> : <a {...shared} />;
+  return <a {...shared} />;
 }
 export function Link000(props: LinkProps) { return <AnimatedLink {...props} variant="plain" />; }
 export function Link001(props: LinkProps) { return <AnimatedLink {...props} variant="forward" />; }

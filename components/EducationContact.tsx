@@ -53,7 +53,7 @@ export default function EducationContact(){
         <figure className={s.portraitCard}><div className={s.portraitFrame}><Image className={s.contactPortrait} src="/portraits/edition-portrait.webp" alt="Illustrated portrait of Aghar Usman in a pine green polo" width={820} height={820} sizes="(max-width: 640px) 90vw, (max-width: 1000px) 36vw, 410px" /></div><figcaption><span>Aghar Usman</span><span>Full-stack developer</span></figcaption></figure>
       </div>
       <div className={s.contactFoot}><div className={s.socials}><Link001 href={contact.linkedin} target="_blank"><FaLinkedinIn aria-hidden="true"/>LinkedIn</Link001><Link001 href={contact.github} target="_blank"><FaGithub aria-hidden="true"/>GitHub</Link001></div><a href={contact.resume} download className={s.resume}><Download size={17} aria-hidden="true"/> Download resume</a><a href="#about" className={s.back}>Back to top <ArrowUpRight size={16} aria-hidden="true"/></a></div>
-      <footer className={s.footer}><span>© {new Date().getFullYear()} AUKT.</span><span>Site by <strong><a href="https://aghar-portfolio.vercel.app/">AUKT.</a></strong></span></footer>
+      <footer className={s.footer}><span>© {new Date().getFullYear()} AUKT.</span><span>Site by <strong><a href="https://aghar-portfolio.vercel.app/">AUKT</a></strong></span></footer>
     </div></section>
   </>;
 }
