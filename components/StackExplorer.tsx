@@ -7,6 +7,7 @@ import { SiDocker, SiFastapi, SiFlask, SiGit, SiJavascript, SiLinux, SiMysql, Si
 import { RiOpenaiFill } from "react-icons/ri";
 import { skillGroups } from "@/data";
 import { Link001 } from "./ui/skiper-ui/skiper40";
+import { BlurReveal } from "./ui/blur-reveal";
 import s from "./StackExplorer.module.css";
 
 const cards = [
@@ -96,8 +97,8 @@ export default function StackExplorer() {
   return <section id="skills" className={s.section} aria-labelledby="stack-heading">
     <div className={s.shell}>
       <header className={s.heading}>
-        <h2 id="stack-heading">Stack in practice.</h2>
-        <p>Explore the tools I use to take an idea from interface to deployment.</p>
+        <BlurReveal id="stack-heading">Stack in practice.</BlurReveal>
+        <BlurReveal as="p" stagger={16}>Explore the tools I use to take an idea from interface to deployment.</BlurReveal>
       </header>
       <div className={s.layout}>
         <div className={s.navigator}>

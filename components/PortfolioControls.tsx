@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { ArrowUpRight, Menu, Moon, Sun, X } from "lucide-react";
-import ScrambleText from "./ui/motion-scramble-text";
+import { RandomLetterSwap } from "./ui/random-letter-swap";
 import s from "./PortfolioEdition.module.css";
 
 const navigation = [
@@ -26,14 +26,7 @@ export function PortfolioHeader() {
   const menuGroup = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => {
-    const desktop = matchMedia("(min-width: 761px)");
-    const closeOnDesktop = () => { if (desktop.matches) setMenuOpen(false); };
-    desktop.addEventListener("change", closeOnDesktop);
-    return () => desktop.removeEventListener("change", closeOnDesktop);
-  }, []);
-
-  useEffect(() => {
+useEffect(() => {
     if (!menuOpen) return;
     const closeOutside = (event: PointerEvent) => {
       if (event.target instanceof Node && !menuGroup.current?.contains(event.target)) setMenuOpen(false);
@@ -61,25 +54,25 @@ export function PortfolioHeader() {
   return <header className={s.header}>
     <div className={s.headerInner}>
       <a className={s.mark} href="#about" aria-label="AUKT home">AUKT<span>.</span></a>
-      <nav className={s.navigation} aria-label="Main navigation">
-        {navigation.map(([href, label]) => <a key={href} href={href}><ScrambleText>{label}</ScrambleText></a>)}
-      </nav>
       <div className={s.utilities}>
         <button className={s.theme} type="button" onClick={toggleTheme} aria-label={mode === "night" ? "Switch to light theme" : mode === "light" ? "Switch to dark theme" : "Switch color theme"}>
           <Moon size={19} aria-hidden="true" /><Sun size={19} aria-hidden="true" />
         </button>
         <div className={s.menuGroup} ref={menuGroup} data-open={menuOpen}>
           <button className={s.menuToggle} ref={trigger} type="button" aria-controls="aukt-navigation"
-            aria-expanded={menuOpen} onClick={() => setMenuOpen(open => !open)}>
-            {menuOpen ? "Close" : "Menu"}
+            aria-expanded={menuOpen} aria-label={menuOpen ? "Close menu" : "Open menu"} onClick={() => setMenuOpen(open => !open)}>
+            <span className={s.menuLabel}>
+              <span aria-hidden="true">Menu</span><span aria-hidden="true">Close</span>
+            </span>
             <span className={s.menuIcon} aria-hidden="true"><Menu size={18} /><X size={18} /></span>
           </button>
           <div id="aukt-navigation" className={s.navReveal} inert={!menuOpen} data-lenis-prevent>
             <div className={s.navClip}>
-              <nav aria-label="Mobile navigation">
+              <nav aria-label="Main navigation">
                 {navigation.map(([href, label], index) => <a key={href} href={href}
+                  style={{ "--link-delay": (index * 32) + "ms" } as CSSProperties}
                   onClick={() => { setMenuOpen(false); trigger.current?.focus({ preventScroll: true }); }}>
-                  <small aria-hidden="true">0{index + 1}</small><ScrambleText key={String(menuOpen)} reveal={menuOpen}>{label}</ScrambleText><ArrowUpRight size={16} aria-hidden="true" />
+                  <small aria-hidden="true">0{index + 1}</small><RandomLetterSwap label={label} reveal={menuOpen} /><ArrowUpRight size={16} aria-hidden="true" />
                 </a>)}
               </nav>
             </div>

@@ -76,7 +76,7 @@ export default function BuildProcess() {
     <div className={s.shell}>
       <header className={s.heading}>
         <BlurReveal id="process-title">How I build.</BlurReveal>
-        <p>A request starts in the interface, runs through an API, and comes back with an answer.</p>
+        <BlurReveal as="p" stagger={16}>A request starts in the interface, runs through an API, and comes back with an answer.</BlurReveal>
       </header>
       <div className={s.body}>
         <div className={s.stage} ref={stage}>

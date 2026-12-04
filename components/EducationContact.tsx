@@ -20,7 +20,7 @@ export default function EducationContact(){
   async function copyEmail(){try{await navigator.clipboard.writeText(contact.email);setCopyState("copied");}catch{setCopyState("failed");}}
   return <>
     <section id="education" className={s.education} aria-labelledby="education-title"><div className={s.wrap}>
-      <div className={s.sectionHead}><h2 id="education-title">Education.</h2><p>Engineering, coursework, and a state-level hackathon.</p></div>
+      <div className={s.sectionHead}><BlurReveal id="education-title">Education.</BlurReveal><BlurReveal as="p" stagger={16}>Engineering, coursework, and a state-level hackathon.</BlurReveal></div>
       <div className={s.record}>
         <div className={s.recordTop}><span>Education / 2021—2025</span><span>Hassan, Karnataka</span></div>
         <div className={s.academic}>
@@ -44,7 +44,7 @@ export default function EducationContact(){
           <div className={s.invitation}>
             <BlurReveal id="contact-title">Let’s turn<br /> <span className={s.headlinePhrase}><em>what if</em>{" "}<span>into</span>{" "}<em>live.</em></span></BlurReveal>
           </div>
-          <p className={s.contactIntro}>Email me about a full-stack role or a website you’re building.</p>
+          <BlurReveal as="p" className={s.contactIntro} stagger={16}>Email me about a full-stack role or a website you’re building.</BlurReveal>
           <Magnetic className={s.magnet}>
             <a href={`mailto:${contact.email}`} className={s.mailButton}><span>Send an email</span><ArrowUpRight size={21} aria-hidden="true" /></a>
           </Magnetic>

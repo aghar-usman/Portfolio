@@ -3,7 +3,7 @@
     .reveal {
       animation: blur-reveal linear both;
       animation-timeline: view();
-      animation-range: entry 0% cover 17%;
+      animation-range: entry var(--reveal-offset, 0%) cover 24%;
     }
   }
 }
