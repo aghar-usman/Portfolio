@@ -90,6 +90,7 @@ export default function SelectedWork() {
             <Maximize2 size={16} aria-hidden="true" /> Enlarge preview
           </button>}
         </div>
+        <p className={s.deckTouchHint}>Swipe to browse projects <span aria-hidden="true">{active + 1} / {projects.length}</span></p>
         <div key={project.name} className={s.projectCopy}>
           <p className={s.byline}>{project.period}</p>
           <h3 id="current-project">{project.name}</h3>

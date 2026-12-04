@@ -106,8 +106,12 @@ export default function StackExplorer() {
             drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
             event.currentTarget.setPointerCapture(event.pointerId);
           }} onPointerMove={event => {
-            if (drag.current?.id !== event.pointerId || reduce) return;
-            rotation.jump(target.current - (event.clientX - drag.current.x) * .012);
+            const start = drag.current;
+            if (start?.id !== event.pointerId || reduce) return;
+            const horizontal = event.clientX - start.x;
+            const vertical = event.clientY - start.y;
+            if (event.pointerType === "touch" && Math.abs(horizontal) < Math.max(8, Math.abs(vertical) * 1.35)) return;
+            rotation.jump(target.current - horizontal * .012);
           }} onPointerCancel={() => {
             drag.current = null;
             rotation.jump(target.current);

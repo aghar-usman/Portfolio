@@ -419,3 +419,17 @@
 .masthead, .heroFoot { font-size: .8125rem; }
 .layerButtons button { font-size: .8125rem; overflow-wrap: anywhere; }
 .masthead > *, .heroFoot > * { min-width: 0; overflow-wrap: anywhere; }
+
+.deckTouchHint { display: none; }
+@media (max-width: 760px) and (pointer: coarse) {
+  .deckTouchHint {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 12px;
+    margin: 0;
+    color: var(--quiet);
+    font: .8125rem/1.4 var(--mono);
+  }
+  .deckCard { transition-duration: .36s; }
+}

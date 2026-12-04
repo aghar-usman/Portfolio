@@ -68,7 +68,7 @@ export default function BuildProcess() {
   }, []);
 
   const chapter = steps[active];
-  const navigation = <nav className={s.chapterNav} aria-label="Build walkthrough">
+  const navigation = <nav className={s.chapterNav} data-step={active} aria-label="Build walkthrough">
     {steps.map(({ id, layer }, index) => <a key={id} href={"#" + id} aria-current={active === index ? "step" : undefined}>{layer}</a>)}
   </nav>;
 

@@ -3,11 +3,11 @@ import Image from "next/image";
 import ContactGaze from "./ContactGaze";
 import { useId, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { ArrowUpRight, Check, Copy, Download, Plus, Trophy } from "lucide-react";
+import { ArrowUp, ArrowUpRight, Check, Copy, Download, Plus, Trophy } from "lucide-react";
 import { achievements, contact, education, languages } from "@/data";
 import { AnimatedNumber } from "./ui/skiper-ui/skiper37";
 import { Magnetic } from "./ui/skiper-ui/skiper61";
-import { Link001, Link002 } from "./ui/skiper-ui/skiper40";
+import { Link002 } from "./ui/skiper-ui/skiper40";
 import { BlurReveal } from "./ui/blur-reveal";
 import s from "./EducationContact.module.css";
 import { FaGithub, FaLinkedinIn } from "react-icons/fa";
@@ -53,7 +53,20 @@ export default function EducationContact(){
         </div>
         <figure className={s.portraitCard}><div className={s.portraitFrame}><ContactGaze><Image src="/portraits/contact-rugby.webp" alt="Illustrated portrait of Aghar Usman in a forest-green and cream rugby shirt" width={1254} height={1254} sizes="(max-width: 640px) 90vw, (max-width: 1000px) 36vw, 410px" /></ContactGaze></div><figcaption><span>Aghar Usman</span><span>Full-stack developer</span></figcaption></figure>
       </div>
-      <div className={s.contactFoot}><div className={s.socials}><Link001 href={contact.linkedin} target="_blank"><FaLinkedinIn aria-hidden="true"/>LinkedIn</Link001><Link001 href={contact.github} target="_blank"><FaGithub aria-hidden="true"/>GitHub</Link001></div><a href={contact.resume} download className={s.resume}><Download size={17} aria-hidden="true"/> Download resume</a><a href="#about" className={s.back}>Back to top <ArrowUpRight size={16} aria-hidden="true"/></a></div>
+      <nav className={s.contactLinks} aria-label="Contact links">
+        <a className={s.resumeLink} href={contact.resume} download>
+          <Download size={19} aria-hidden="true" /><span>Download résumé</span>
+        </a>
+        <a href={contact.linkedin} target="_blank" rel="noopener noreferrer">
+          <FaLinkedinIn aria-hidden="true" /><span>LinkedIn</span><ArrowUpRight className={s.externalArrow} size={15} aria-hidden="true" />
+        </a>
+        <a href={contact.github} target="_blank" rel="noopener noreferrer">
+          <FaGithub aria-hidden="true" /><span>GitHub</span><ArrowUpRight className={s.externalArrow} size={15} aria-hidden="true" />
+        </a>
+        <a href="#about">
+          <ArrowUp size={19} aria-hidden="true" /><span>Back to top</span>
+        </a>
+      </nav>
       <footer className={s.footer}><span>© {new Date().getFullYear()} AUKT.</span><span>Site by <strong><a href="https://aghar-portfolio.vercel.app/">AUKT</a></strong></span></footer>
     </div></section>
   </>;

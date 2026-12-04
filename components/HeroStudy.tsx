@@ -2,6 +2,7 @@
 import { useState, useRef, useEffect, useId } from "react";
 import Image from "next/image";
 
+import Link from "next/link";
 import { Link000, Link001 } from "./ui/skiper-ui/skiper40";
 import { ArrowUpRight, ArrowRight, Code2, FileText, Menu, X, Check } from "lucide-react";
 import s from "./HeroStudy.module.css";

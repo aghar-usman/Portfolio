@@ -19,6 +19,9 @@ export default function ContactGaze({ children }: { children: ReactNode }) {
     let active: Pose = "center";
     let target: Pose = "center";
     let timer = 0;
+    let touchReset = 0;
+    const touchMotion = matchMedia("(prefers-reduced-motion: no-preference)");
+    const contact = element.closest("section");
 
     function select(next: Pose) {
       if (target === next) return;
@@ -31,7 +34,11 @@ export default function ContactGaze({ children }: { children: ReactNode }) {
     }
 
     function follow(event: PointerEvent) {
-      if (!motion.matches || event.pointerType !== "mouse" || !element) return;
+      if (!element) return;
+      const touch = event.type === "pointerup" && event.pointerType === "touch";
+      if (touch) {
+        if (!touchMotion.matches || !(event.target instanceof Element) || !contact?.contains(event.target)) return;
+      } else if (!motion.matches || event.pointerType !== "mouse") return;
       const rect = element.getBoundingClientRect();
       const x = (event.clientX - rect.left) / rect.width - .5;
       const y = (event.clientY - rect.top) / rect.height - .375;
@@ -53,17 +60,22 @@ export default function ContactGaze({ children }: { children: ReactNode }) {
         }
       }
       select(next);
+      window.clearTimeout(touchReset);
+      if (touch) touchReset = window.setTimeout(reset, 780);
     }
 
     const reset = () => select("center");
     window.addEventListener("pointermove", follow, { passive: true });
+    window.addEventListener("pointerup", follow, { passive: true });
     document.documentElement.addEventListener("pointerleave", reset);
     window.addEventListener("blur", reset);
     motion.addEventListener("change", reset);
     return () => {
       window.clearTimeout(timer);
       window.clearTimeout(blinkTimer.current);
+      window.clearTimeout(touchReset);
       window.removeEventListener("pointermove", follow);
+      window.removeEventListener("pointerup", follow);
       document.documentElement.removeEventListener("pointerleave", reset);
       window.removeEventListener("blur", reset);
       motion.removeEventListener("change", reset);
