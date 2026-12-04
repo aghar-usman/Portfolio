@@ -63,11 +63,8 @@ export default function EducationContact(){
         <a href={contact.github} target="_blank" rel="noopener noreferrer">
           <FaGithub aria-hidden="true" /><span>GitHub</span><ArrowUpRight className={s.externalArrow} size={15} aria-hidden="true" />
         </a>
-        <a href="#about">
-          <ArrowUp size={19} aria-hidden="true" /><span>Back to top</span>
-        </a>
       </nav>
-      <footer className={s.footer}><span>© {new Date().getFullYear()} AUKT.</span><span>Site by <strong><a href="https://aghar-portfolio.vercel.app/">AUKT</a></strong></span></footer>
+      <footer className={s.footer}><span>© {new Date().getFullYear()} AUKT.</span><span>Site by <strong><a href="https://aghar-portfolio.vercel.app/">AUKT</a></strong></span><a className={s.backToTop} href="#about">Back to top <ArrowUp size={15} aria-hidden="true" /></a></footer>
     </div></section>
   </>;
 }
