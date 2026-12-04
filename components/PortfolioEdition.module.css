@@ -131,10 +131,6 @@
   pointer-events: none;
 }
 @media (prefers-reduced-motion: no-preference) {
-  :global(html[data-opener-pending]) .pixelIntro {
-    visibility: visible;
-    background: radial-gradient(circle, var(--accent) 2px, transparent 3px) center / 12px 12px no-repeat var(--canvas);
-  }
   .pixelIntro[data-running] { visibility: visible; }
 }
 @supports (animation-timeline: view()) {
