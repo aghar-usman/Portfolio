@@ -38,6 +38,7 @@
 .intro h1, .workHead h2 { font: 400 clamp(3.3rem, 7.1vw, 7.2rem)/.87 var(--display); letter-spacing: -.046em; margin: 0; }
 .intro h1 span { display: block; }
 .intro h1 em, .workHead em { color: var(--accent); font-style: normal; }
+:global(html[data-theme="night"]) .intro h1 em { color: var(--aukt-lime); }
 .lead { max-width: 36ch; color: var(--quiet); margin: 30px 0 0; font-size: clamp(1rem, 1.55vw, 1.25rem); }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 23px; margin-top: 25px; }
 .primary, .textLink { display: inline-flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 46px; font-weight: 650; font-size: .91rem; }

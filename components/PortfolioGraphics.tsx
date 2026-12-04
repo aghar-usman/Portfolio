@@ -210,8 +210,9 @@ export function PixelField() {
       frame = 0;
       if (!context || !width || !height) return;
       const canAnimate = !reduced.matches && !paused && visible && !document.hidden;
-      const animate = canAnimate && (!mobile || elapsed < 1250 || pulse !== null);
-      if (pulse && time - pulse.start > 580) pulse = null;
+      if (pulse && time - pulse.start >= 580) pulse = null;
+      const sweep = canAnimate && (!mobile || elapsed < 1850);
+      const animate = sweep || (canAnimate && pulse !== null);
       if (animate && last) elapsed += Math.min(time - last, 34);
       last = animate ? time : 0;
       phase.current = paused ? 1900 : elapsed;
@@ -234,10 +235,21 @@ export function PixelField() {
               y += dy / distance * push;
             }
           }
-          const ripple = pulse && canAnimate ? Math.max(0, 1 - Math.abs(Math.hypot(x - pulse.x, y - pulse.y) - (time - pulse.start) * .38) / 22) : 0;
-          const signal = animate && !mobile && tone ? (x / width + y / height - elapsed * .00048) % 1 : 0;
-          context.globalAlpha = Math.min(1, dot.weight * (signal > .03 && signal < .075 ? .55 : 1) + ripple * .48);
-          const size = tone ? (mobile ? 1.8 : 2.15) : 1.45;
+          let ripple = 0;
+          if (pulse && canAnimate) {
+            const age = time - pulse.start;
+            const dx = x - pulse.x;
+            const dy = y - pulse.y;
+            const distance = Math.hypot(dx, dy);
+            ripple = Math.max(0, 1 - Math.abs(distance - age * .48) / 32) * (1 - ease(age / 580));
+            if (distance > 0) {
+              x += dx / distance * ripple * 9;
+              y += dy / distance * ripple * 9;
+            }
+          }
+          const signal = sweep && tone ? (x / width + y / height - elapsed * .00048) % 1 : 0;
+          context.globalAlpha = Math.min(1, dot.weight * (signal > .03 && signal < .075 ? .55 : 1) + ripple * .65);
+          const size = tone ? (mobile ? 2.35 + ripple * .95 : 2.15) : 1.45;
           context.fillRect(Math.round(x), Math.round(y), size, size);
         }
       }
@@ -271,15 +283,15 @@ export function PixelField() {
       light = styles.getPropertyValue("--pixel-faint").trim();
       dense = styles.getPropertyValue("--pixel-strong").trim();
       particles = [];
-      const step = mobile ? 7 : 6;
-      const artwork = mobile ? width * .8 : Math.min(width * .58, height * 1.14);
-      const left = mobile ? width * .16 : width - artwork * .92;
-      const top = mobile ? -height * .05 : height * .015;
+      const step = mobile ? 5 : 6;
+      const artwork = mobile ? Math.min(width * .93, height * 2.45) : Math.min(width * .58, height * 1.14);
+      const left = mobile ? (width - artwork) / 2 : width - artwork * .92;
+      const top = mobile ? height / 2 - artwork * .43 : height * .015;
 
       for (let y = step; y < height; y += step) {
         for (let x = step; x < width; x += step) {
           const u = (x - left) / artwork;
-          const v = (y - top) / (mobile ? height * .91 : artwork);
+          const v = (y - top) / artwork;
           const branch = u >= -.05 && u <= 1.12 && [0, 1, 2].some(index => {
             const lane = .28 + index * .184;
             const bend = Math.max(0, Math.min(.28, (u - .24 - index * .06) * .67));
@@ -295,7 +307,7 @@ export function PixelField() {
             dy: (random(x + y * 7) - .5) * height * .63,
             delay: seed * (mobile ? 280 : 520),
             tone: branch ? 1 : 0,
-            weight: branch ? fade * (mobile ? .82 : .92) : .55,
+            weight: branch ? fade * (mobile ? .94 : .92) : .55,
           });
         }
       }
