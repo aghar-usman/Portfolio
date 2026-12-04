@@ -33,7 +33,7 @@ export function PixelOpener() {
     const width = element.clientWidth;
     const height = element.clientHeight;
     if (!width || !height) return;
-    const compact = width <= 760;
+    const compact = width <= 760 || (height <= 500 && width > height);
     const dpr = Math.min(devicePixelRatio || 1, compact ? 1.35 : 2);
     element.width = Math.round(width * dpr);
     element.height = Math.round(height * dpr);
@@ -44,10 +44,13 @@ export function PixelOpener() {
     const ink = theme.getPropertyValue("--text").trim() || "#eef1e8";
     const lime = theme.getPropertyValue("--accent").trim() || "#a4d77b";
     const cx = width / 2;
-    const cy = height * .46;
-    const size = Math.min(width * .77, height * .61, 390);
+    const cy = height * (compact ? .5 : .46);
+    const size = compact
+      ? Math.min(width - 40, width * .88, height * .68, 420)
+      : Math.min(width * .77, height * .61, 390);
     const cells = Math.min(compact ? 80 : 112, Math.max(48, Math.round(size / 3.4)));
     const pitch = size / cells;
+    const typeSize = compact ? Math.min(size * .32, height * .26, 112) : Math.min(width * .24, 126);
     const sample = document.createElement("canvas");
     sample.width = sample.height = cells;
     const sampler = sample.getContext("2d", { willReadFrequently: true });
@@ -104,7 +107,6 @@ export function PixelOpener() {
       context.globalAlpha = .12 * (1 - collapse) * (1 - exit);
       for (let y = 0; y < height; y += 7) context.fillRect(0, y, width, 1);
 
-      const typeSize = Math.min(width * .24, 126);
       context.font = "800 " + typeSize + "px system-ui, sans-serif";
       context.letterSpacing = (-typeSize * .095) + "px";
       context.textAlign = "left";
