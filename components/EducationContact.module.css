@@ -184,3 +184,59 @@
   .academic { grid-template-columns: 64px minmax(0, 1fr); gap: 16px; }
   .college h3 { font-size: 1.4rem; }
 }
+
+.contactPortrait { position: relative; }
+.contactPortrait > img { display: block; width: 100%; height: auto; }
+.gazeLayer, .blinkTrigger { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .gazeLayer {
+    display: block;
+    position: absolute;
+    inset: 34.85% auto auto 36.4%;
+    width: 28%;
+    aspect-ratio: 264 / 50;
+    pointer-events: none;
+    mask-image:
+      radial-gradient(ellipse 16% 34% at 23% 49%, black 67%, transparent 100%),
+      radial-gradient(ellipse 16% 34% at 77% 47%, black 67%, transparent 100%);
+  }
+  .gazeLayer > span {
+    position: absolute;
+    inset: 0;
+    background-size: 100% 100%;
+    opacity: 0;
+    transition: opacity 175ms cubic-bezier(.22, .61, .36, 1);
+  }
+  .gazeLayer .blinkFrame {
+    background-image: url("/portraits/contact-eyes-blink.webp");
+    transition: opacity 65ms ease-out;
+  }
+  .contactPortrait[data-blinking="true"] .blinkFrame { opacity: 1; }
+  .blinkTrigger {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+  .contact .blinkTrigger:focus-visible { outline-offset: -6px; }
+  .gazeLayer [data-pose="left"] { background-image: url("/portraits/contact-eyes-left.webp"); }
+  .gazeLayer [data-pose="right"] { background-image: url("/portraits/contact-eyes-right.webp"); }
+  .gazeLayer [data-pose="up"] { background-image: url("/portraits/contact-eyes-up.webp"); }
+  .gazeLayer [data-pose="up-left"] { background-image: url("/portraits/contact-eyes-up-left.webp"); }
+  .gazeLayer [data-pose="up-right"] { background-image: url("/portraits/contact-eyes-up-right.webp"); }
+  .gazeLayer [data-pose="down-left"] { background-image: url("/portraits/contact-eyes-down-left.webp"); }
+  .gazeLayer [data-pose="down"] { background-image: url("/portraits/contact-eyes-down.webp"); }
+  .gazeLayer [data-pose="down-right"] { background-image: url("/portraits/contact-eyes-down-right.webp"); }
+  .contactPortrait[data-gaze="down-left"] [data-pose="down-left"],
+  .contactPortrait[data-gaze="down"] [data-pose="down"],
+  .contactPortrait[data-gaze="down-right"] [data-pose="down-right"],
+  .contactPortrait[data-gaze="up-left"] [data-pose="up-left"],
+  .contactPortrait[data-gaze="up-right"] [data-pose="up-right"],
+  .contactPortrait[data-gaze="left"] [data-pose="left"],
+  .contactPortrait[data-gaze="right"] [data-pose="right"],
+  .contactPortrait[data-gaze="up"] [data-pose="up"] { opacity: 1; }
+}

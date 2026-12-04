@@ -1,5 +1,6 @@
 "use client";
 import Image from "next/image";
+import ContactGaze from "./ContactGaze";
 import { useId, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowUpRight, Check, Copy, Download, Plus, Trophy } from "lucide-react";
@@ -50,7 +51,7 @@ export default function EducationContact(){
           <div className={s.emailRow}><Link002 href={`mailto:${contact.email}`} className={s.email}>{contact.email}</Link002><button type="button" className={s.copy} onClick={copyEmail}>{copyState==="copied"?<Check size={17} aria-hidden="true"/>:<Copy size={17} aria-hidden="true"/>}{copyState==="copied"?"Copied":"Copy email"}</button></div>
           <p role="status" className={s.copyStatus}>{copyState==="copied"?"Email address copied to clipboard.":copyState==="failed"?"Copy unavailable. Use the email link to get in touch.":""}</p>
         </div>
-        <figure className={s.portraitCard}><div className={s.portraitFrame}><Image className={s.contactPortrait} src="/portraits/contact-rugby.webp" alt="Illustrated portrait of Aghar Usman in a forest-green and cream rugby shirt" width={1254} height={1254} sizes="(max-width: 640px) 90vw, (max-width: 1000px) 36vw, 410px" /></div><figcaption><span>Aghar Usman</span><span>Full-stack developer</span></figcaption></figure>
+        <figure className={s.portraitCard}><div className={s.portraitFrame}><ContactGaze><Image src="/portraits/contact-rugby.webp" alt="Illustrated portrait of Aghar Usman in a forest-green and cream rugby shirt" width={1254} height={1254} sizes="(max-width: 640px) 90vw, (max-width: 1000px) 36vw, 410px" /></ContactGaze></div><figcaption><span>Aghar Usman</span><span>Full-stack developer</span></figcaption></figure>
       </div>
       <div className={s.contactFoot}><div className={s.socials}><Link001 href={contact.linkedin} target="_blank"><FaLinkedinIn aria-hidden="true"/>LinkedIn</Link001><Link001 href={contact.github} target="_blank"><FaGithub aria-hidden="true"/>GitHub</Link001></div><a href={contact.resume} download className={s.resume}><Download size={17} aria-hidden="true"/> Download resume</a><a href="#about" className={s.back}>Back to top <ArrowUpRight size={16} aria-hidden="true"/></a></div>
       <footer className={s.footer}><span>© {new Date().getFullYear()} AUKT.</span><span>Site by <strong><a href="https://aghar-portfolio.vercel.app/">AUKT</a></strong></span></footer>
