@@ -26,7 +26,7 @@ export function PixelOpener() {
 
     let seen = false;
     try { seen = Boolean(sessionStorage.getItem("aukt-swarm-intro")); } catch { /* Storage is optional. */ }
-    if (replays === 0 && (seen || location.hash)) return;
+    if (replays === 0 && (seen || (location.hash && location.hash !== "#about"))) return;
 
     let frame = 0;
     let start = 0;
@@ -46,7 +46,7 @@ export function PixelOpener() {
     const cx = width / 2;
     const cy = height * .46;
     const size = Math.min(width * .77, height * .61, 390);
-    const cells = compact ? 48 : 64;
+    const cells = Math.min(compact ? 80 : 112, Math.max(48, Math.round(size / 3.4)));
     const pitch = size / cells;
     const sample = document.createElement("canvas");
     sample.width = sample.height = cells;
@@ -54,13 +54,14 @@ export function PixelOpener() {
     if (!sampler) return;
     const photo = new Image();
     let cancelled = false;
-    const portrait: Array<{ x: number; y: number; tone: number; rank: number }> = [];
+    const portrait: Array<{ x: number; y: number; tone: number; delay: number; driftX: number; driftY: number }> = [];
     const ordered = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
     const halo = context.createRadialGradient(cx, cy, size * .12, cx, cy, Math.max(width, height) * .7);
     halo.addColorStop(0, "transparent");
     halo.addColorStop(1, "rgba(0, 0, 0, .24)");
 
     function stop() {
+      delete document.documentElement.dataset.openerPending;
       cancelled = true;
       cancelAnimationFrame(frame);
       element?.removeAttribute("data-running");
@@ -72,9 +73,9 @@ export function PixelOpener() {
       if (!element || !context || cancelled) return;
       if (!start) start = time;
       const elapsed = time - start;
-      if (elapsed >= 1590) { stop(); return; }
-      const exit = ease((elapsed - 1210) / 380);
-      const logo = ease((elapsed - 575) / 310);
+      if (elapsed >= 5350) { stop(); return; }
+      const exit = ease((elapsed - 4750) / 600);
+      const logo = ease((elapsed - 3300) / 450);
       context.clearRect(0, 0, width, height);
       context.globalAlpha = 1 - exit;
       context.fillStyle = paper;
@@ -82,24 +83,26 @@ export function PixelOpener() {
       context.fillStyle = halo;
       context.fillRect(0, 0, width, height);
 
-      const sweep = ease(elapsed / 600);
-      const collapse = ease((elapsed - 600) / 285);
-      const tick = Math.floor(elapsed / 84);
+      const collapse = ease((elapsed - 3300) / 450);
       context.fillStyle = lime;
-      for (const { x, y, tone, rank } of portrait) {
-        const row = y / cells;
-        const entry = ease((sweep - row * .79) / .24);
-        if (!entry || collapse >= 1) continue;
-        const grain = random(rank + tick * 29);
-        context.globalAlpha = (1 - exit) * entry * (1 - collapse) * (.36 + tone * .58) * (.83 + grain * .17);
-        const offset = grain > .97 ? pitch : 0;
-        context.fillRect(cx + (x - cells / 2) * pitch + offset, cy + (y - cells / 2) * pitch * (1 - collapse * .78), pitch * .78, pitch * .78);
+      if (collapse < 1) {
+        for (const { x, y, tone, delay, driftX, driftY } of portrait) {
+          const entry = ease((elapsed - delay) / 360);
+          if (!entry) continue;
+          const travel = 1 - entry;
+          const offsetX = Math.round(driftX * travel) * pitch;
+          const offsetY = Math.round(driftY * travel) * pitch;
+          context.globalAlpha = entry * (1 - collapse) * (.36 + tone * .58);
+          context.fillRect(
+            cx + (x - cells / 2) * pitch + offsetX,
+            cy + (y - cells / 2) * pitch * (1 - collapse * .78) + offsetY,
+            pitch * .88,
+            pitch * .88,
+          );
+        }
       }
-      context.globalAlpha = .16 * (1 - collapse) * (1 - exit);
-      context.fillStyle = lime;
+      context.globalAlpha = .12 * (1 - collapse) * (1 - exit);
       for (let y = 0; y < height; y += 7) context.fillRect(0, y, width, 1);
-      context.globalAlpha = sweep * (1 - collapse) * .55;
-      context.fillRect(cx - size / 2, cy - size / 2 + size * sweep, size, 1);
 
       const typeSize = Math.min(width * .24, 126);
       context.font = "800 " + typeSize + "px system-ui, sans-serif";
@@ -135,21 +138,27 @@ export function PixelOpener() {
             const edge = Math.abs(value - luma(Math.max(0, x - 1), y)) + Math.abs(value - luma(x, Math.max(0, y - 1)));
             const tone = Math.min(1, Math.max(0, .5 + (value - .5) * 1.15 + edge * .4));
             if (tone > (ordered[(y % 4) * 4 + x % 4] + .5) / 16 && random(rank) < .96) {
-              portrait.push({ x, y, tone, rank });
+              portrait.push({
+                x, y, tone,
+                delay: Math.floor(y / 5) * 5 / cells * 330 + random(rank + 17) * 110,
+                driftX: (random(rank * 3 + 11) - .5) * (compact ? 20 : 34),
+                driftY: -4 - random(rank * 3 + 12) * (compact ? 14 : 24),
+              });
             }
           }
         }
       }
       element.dataset.running = "";
+      draw(performance.now());
+      delete document.documentElement.dataset.openerPending;
       try { sessionStorage.setItem("aukt-swarm-intro", "1"); } catch { /* Storage is optional. */ }
-      frame = requestAnimationFrame(draw);
     }
     photo.onload = play;
     photo.onerror = play;
-    photo.src = "/portraits/edition-portrait.webp";
+    photo.src = "/portraits/contact-rugby.webp";
     const loadDeadline = window.setTimeout(() => {
       if (!frame && !start) stop();
-    }, 450);
+    }, 1500);
     reduced.addEventListener("change", stop);
     document.addEventListener("visibilitychange", stop);
     document.addEventListener("focusin", stop, { once: true });
