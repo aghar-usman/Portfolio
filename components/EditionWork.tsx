@@ -58,13 +58,38 @@ export default function SelectedWork() {
           <div className={s.projectDeck}
             onPointerDown={event => {
               swiped.current = false;
-              if (event.pointerType !== "touch") return;
+              if (!event.isPrimary || event.button !== 0) return;
               gesture.current = { x: event.clientX, y: event.clientY, id: event.pointerId };
             }}
-            onPointerCancel={() => { gesture.current = null; }}
+            onPointerMove={event => {
+              const start = gesture.current;
+              if (start?.id !== event.pointerId) return;
+              const dx = event.clientX - start.x;
+              const dy = event.clientY - start.y;
+              if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+              if (event.pointerType === "mouse" && !event.currentTarget.hasPointerCapture(event.pointerId)) {
+                event.currentTarget.setPointerCapture(event.pointerId);
+              }
+              event.currentTarget.dataset.dragging = "";
+              event.currentTarget.style.setProperty("--deck-drag", `${Math.max(-52, Math.min(52, dx * .38))}px`);
+              swiped.current = true;
+            }}
+            onLostPointerCapture={event => {
+              if (event.target !== event.currentTarget) return;
+              gesture.current = null;
+              delete event.currentTarget.dataset.dragging;
+              event.currentTarget.style.removeProperty("--deck-drag");
+            }}
+            onPointerCancel={event => {
+              gesture.current = null;
+              delete event.currentTarget.dataset.dragging;
+              event.currentTarget.style.removeProperty("--deck-drag");
+            }}
             onPointerUp={event => {
               const start = gesture.current;
               gesture.current = null;
+              delete event.currentTarget.dataset.dragging;
+              event.currentTarget.style.removeProperty("--deck-drag");
               if (start?.id !== event.pointerId) return;
               const dx = event.clientX - start.x;
               const dy = event.clientY - start.y;
@@ -89,19 +114,26 @@ export default function SelectedWork() {
               veil={0}
               click="wave"
             />
-            {preview ? <button type="button" key={project.name} className={s.deckCard}
-                aria-label={`Enlarge ${project.name} preview`}
-                onClick={event => {
-                  if (event.detail > 0 && swiped.current) return;
-                  dialog.current?.showModal();
-                }}>
-                <Image src={preview.src} alt="" draggable={false} fill sizes="(max-width: 760px) 78vw, 44vw" />
-              </button> : <div className={s.deckCard} aria-hidden="true">
-                <span className={s.projectArtwork}><span>AgriLeaf</span><small>Plant health / Soil readings</small></span>
-              </div>}
+            {projects.map((item, index) => {
+              const image = previews[index];
+              const position = (index - active + projects.length) % projects.length;
+              const card = image
+                ? <Image src={image.src} alt="" draggable={false} fill sizes="(max-width: 760px) 78vw, 44vw" />
+                : <span className={s.projectArtwork}><span>AgriLeaf</span><small>Plant health / Soil readings</small></span>;
+              return position === 0 && !image
+                ? <div key={item.name} className={s.deckCard} data-position={position} aria-hidden="true">{card}</div>
+                : <button key={item.name} className={s.deckCard} data-position={position} type="button"
+                    tabIndex={position === 0 ? 0 : -1}
+                    aria-label={position === 0 ? `Enlarge ${item.name} preview` : `Show ${item.name}`}
+                    onClick={event => {
+                      if (event.detail > 0 && swiped.current) return;
+                      if (position === 0) dialog.current?.showModal();
+                      else setActive(index);
+                    }}>{card}</button>;
+            })}
           </div>
           <div className={s.stageCaption}>
-            <span className={s.stageHint}>Move across the pixels</span>
+            <span className={s.stageHint}>Drag to browse</span>
             {preview && <button className={s.stageZoom} type="button" onClick={() => dialog.current?.showModal()}>
               <Maximize2 size={15} aria-hidden="true" /> Enlarge preview
             </button>}

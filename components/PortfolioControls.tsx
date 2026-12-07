@@ -29,21 +29,18 @@ export function PortfolioHeader() {
   const trigger = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const sections = navigation.flatMap(([href]) => {
-      const element = document.getElementById(href.slice(1));
-      return element ? [{ href, element }] : [];
-    }).reverse();
+    const sections = [...document.querySelectorAll<HTMLElement>("#main > section")].reverse();
     let frame = 0;
-    const update = () => {
+    function update() {
       frame = 0;
-      const readingLine = Math.min(200, window.innerHeight * 0.28);
-      const current = sections.find(({ element }) => element.getBoundingClientRect().top <= readingLine);
-      const root = document.documentElement;
-      const atBottom = root.scrollHeight > window.innerHeight &&
-        Math.ceil(window.scrollY + window.innerHeight) >= root.scrollHeight;
-      setActiveSection(atBottom ? "#contact" : current?.href ?? "#about");
-    };
-    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+      const readingLine = Math.min(200, window.innerHeight * .28);
+      const current = sections.find(section => section.getBoundingClientRect().top <= readingLine);
+      const atBottom = Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight;
+      setActiveSection(atBottom ? "#contact" : `#${current?.id ?? "about"}`);
+    }
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(update);
+    }
     schedule();
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);

@@ -23,21 +23,25 @@ export default function ContactGaze({ children }: { children: ReactNode }) {
     const touchMotion = matchMedia("(prefers-reduced-motion: no-preference)");
     const contact = element.closest("section");
 
-    function select(next: Pose) {
+    function select(next: Pose, immediate = false) {
       if (target === next) return;
       target = next;
       window.clearTimeout(timer);
-      timer = window.setTimeout(() => {
+      const commit = () => {
         active = next;
         setPose(next);
-      }, 95);
+      };
+      if (immediate) commit();
+      else timer = window.setTimeout(commit, 95);
     }
 
     function follow(event: PointerEvent) {
       if (!element) return;
-      const touch = event.type === "pointerup" && event.pointerType === "touch";
+      const touch = event.pointerType === "touch";
       if (touch) {
-        if (!touchMotion.matches || !(event.target instanceof Element) || !contact?.contains(event.target)) return;
+        if (!touchMotion.matches || !event.isPrimary || !(event.target instanceof Element)) return;
+        const target = event.type === "pointerup" ? contact : element;
+        if (!target?.contains(event.target)) return;
       } else if (!motion.matches || event.pointerType !== "mouse") return;
       const rect = element.getBoundingClientRect();
       const x = (event.clientX - rect.left) / rect.width - .5;
@@ -59,14 +63,16 @@ export default function ContactGaze({ children }: { children: ReactNode }) {
           next = x < 0 ? `${vertical}-left` : `${vertical}-right`;
         }
       }
-      select(next);
+      select(next, touch);
       window.clearTimeout(touchReset);
-      if (touch) touchReset = window.setTimeout(reset, 780);
+      if (touch && event.type === "pointerup") touchReset = window.setTimeout(reset, 780);
     }
 
     const reset = () => select("center");
+    window.addEventListener("pointerdown", follow, { passive: true });
     window.addEventListener("pointermove", follow, { passive: true });
     window.addEventListener("pointerup", follow, { passive: true });
+    element.addEventListener("pointercancel", reset, { passive: true });
     document.documentElement.addEventListener("pointerleave", reset);
     window.addEventListener("blur", reset);
     motion.addEventListener("change", reset);
@@ -74,8 +80,10 @@ export default function ContactGaze({ children }: { children: ReactNode }) {
       window.clearTimeout(timer);
       window.clearTimeout(blinkTimer.current);
       window.clearTimeout(touchReset);
+      window.removeEventListener("pointerdown", follow);
       window.removeEventListener("pointermove", follow);
       window.removeEventListener("pointerup", follow);
+      element.removeEventListener("pointercancel", reset);
       document.documentElement.removeEventListener("pointerleave", reset);
       window.removeEventListener("blur", reset);
       motion.removeEventListener("change", reset);

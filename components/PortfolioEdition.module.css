@@ -717,3 +717,212 @@
   .navigation, .navigation a { border: 0; border-radius: 0; background: transparent; }
   .navigation a:hover, .navigation a[aria-current="location"] { background: transparent; color: var(--accent); }
 }
+
+.projectStage {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--aukt-surface) 65%, transparent);
+}
+.projectDeck { user-select: none; }
+.projectDeck::before { mask-image: radial-gradient(ellipse, #000 24%, transparent 72%); }
+.deckCard {
+  border: 1px solid color-mix(in srgb, var(--line) 78%, transparent);
+  border-radius: 7px;
+  --drag-x: var(--deck-drag, 0px);
+}
+.deckCard[data-position="0"] {
+  z-index: 3;
+  transform: translate(calc(-50% + var(--drag-x)), -50%) rotate(-2deg);
+}
+.deckCard[data-position="1"] {
+  z-index: 2;
+  transform: translate(calc(-23% + var(--drag-x)), -49%) rotate(12deg) scale(.72);
+  opacity: .78;
+}
+.deckCard[data-position="2"] {
+  z-index: 1;
+  transform: translate(calc(-77% + var(--drag-x)), -48%) rotate(-14deg) scale(.72);
+  opacity: .78;
+}
+.stageCaption { padding-inline: 12px; }
+@media (prefers-reduced-motion: no-preference) {
+  .deckCard { transition: transform .43s cubic-bezier(.22, 1, .36, 1), opacity .25s; }
+  .projectDeck[data-dragging] .deckCard { transition: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .deckCard { --drag-x: 0px; }
+}
+
+/* Paper elevation shares AUKT's canvas, ink, and green accents. */
+.edition {
+  --layer-surface: #f5f7ef;
+  --layer-raised: #e5ecdf;
+  --layer-edge: #a4b49f;
+  --layer-control-edge: #657769;
+  --layer-sheet-near: #d0deca;
+  --layer-sheet-far: #b8ccaf;
+  --layer-shadow: #142d1e;
+  --layer-offset: clamp(4px, 1vw, 8px);
+  --elevation-1: 0 1px 2px color-mix(in srgb, var(--layer-shadow) 12%, transparent);
+  --elevation-2: 0 4px 7px -2px color-mix(in srgb, var(--layer-shadow) 20%, transparent);
+  --elevation-3: 0 9px 15px -4px color-mix(in srgb, var(--layer-shadow) 28%, transparent);
+  --elevation-4: 0 20px 29px -9px color-mix(in srgb, var(--layer-shadow) 37%, transparent);
+  --paper-stack: calc(-1 * var(--layer-offset)) calc(-1 * var(--layer-offset)) 0 var(--layer-sheet-near),
+    calc(-2 * var(--layer-offset)) calc(-2 * var(--layer-offset)) 0 var(--layer-sheet-far),
+    var(--elevation-4);
+}
+:global(html[data-theme="night"]) .edition {
+  --layer-surface: #26372d;
+  --layer-raised: #31463a;
+  --layer-edge: #657b6b;
+  --layer-control-edge: #8ca795;
+  --layer-sheet-near: #374f3d;
+  --layer-sheet-far: #4b6350;
+  --layer-shadow: #080d0a;
+}
+.edition :is(a, button, [tabindex]):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.edition :is(.projectIndex button, .layerButtons button):focus-visible {
+  outline-offset: -4px;
+}
+
+.header { box-shadow: var(--elevation-1); }
+.projectStage {
+  border-color: var(--layer-edge);
+  background: var(--layer-surface);
+  box-shadow: var(--paper-stack);
+}
+.deckCard { border-color: var(--layer-edge); box-shadow: var(--elevation-2); }
+.deckCard[data-position="0"] { box-shadow: var(--elevation-4); }
+.previewDialog { border-color: var(--layer-edge); box-shadow: var(--elevation-4); }
+.layerFace, .layerPlate[data-selected="true"] .layerFace {
+  border: 1px solid var(--layer-edge);
+  border-radius: 7px;
+  background: var(--layer-surface);
+  box-shadow: 3px 3px 0 var(--layer-sheet-near), var(--elevation-2);
+}
+.layerPlate[data-selected="true"] .layerFace {
+  background: var(--layer-raised);
+  border-color: var(--accent);
+  box-shadow: 4px 4px 0 var(--layer-sheet-far), var(--elevation-3);
+}
+.primary {
+  border-color: var(--aukt-action);
+  border-radius: 8px;
+  background: var(--aukt-action);
+  color: var(--aukt-action-label);
+  box-shadow: var(--elevation-2);
+}
+.primary:hover {
+  background: var(--text);
+  color: var(--canvas);
+  border-color: var(--text);
+}
+.navReveal nav {
+  border-color: var(--layer-edge);
+  background: var(--layer-surface);
+  box-shadow: var(--elevation-4);
+}
+.navReveal nav a[aria-current="location"] { background: var(--layer-raised); }
+@media (min-width: 900px) {
+  .navigation {
+    border: 1px solid var(--layer-edge);
+    border-radius: 12px;
+    background: var(--layer-surface);
+    box-shadow: 3px 3px 0 var(--layer-sheet-near), var(--elevation-2);
+  }
+  .navigation a[aria-current="location"] { border-radius: 7px; background: var(--layer-raised); }
+}
+@media (hover: hover) and (pointer: fine) {
+  .primary:hover, .deckCard[data-position="0"]:hover { box-shadow: var(--elevation-4); }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .primary { transition: translate 150ms ease, box-shadow 150ms ease; }
+  .primary:hover, .projectDeck:not([data-dragging]) .deckCard[data-position="0"]:hover { translate: 0 -2px; }
+}
+
+/* Preserve the headline as the first focal point while the field frames the stack. */
+@media (min-width: 761px) {
+  .pixelField { mask-image: linear-gradient(100deg, #0004 10%, #0009 44%, #000 71%); }
+}
+
+/* Keep the opening copy steady while the illustration responds to scroll. */
+.heroScrollCue { display: none; }
+.hero .pixelField { opacity: .55; }
+.hero .layerScene {
+  background: radial-gradient(ellipse closest-side, color-mix(in srgb, var(--layer-sheet-near) 42%, transparent), transparent);
+}
+.hero .layerFace {
+  transform: translateY(var(--plate-offset)) rotateX(26deg) rotateZ(-7deg);
+  box-shadow: 4px 5px 0 var(--layer-sheet-near), var(--elevation-3);
+}
+.hero .layerPlate[data-selected="true"] .layerFace {
+  box-shadow: 5px 6px 0 var(--layer-sheet-far), var(--elevation-4);
+}
+.hero .intro h1 { text-wrap: balance; }
+@media (min-width: 1000px) {
+  .hero .pixelField { mask-image: linear-gradient(90deg, transparent 35%, #0002 53%, #000 80%); }
+  .hero .heroGrid { gap: clamp(24px, 3vw, 50px); }
+  .hero .layerFace { width: min(76%, 355px); min-height: 79px; }
+  .hero .layerScene { height: clamp(200px, 25vw, 320px); --plate-step: 50px; }
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero { view-timeline-name: --hero-out; }
+    .hero .intro > * { animation: none; }
+    .hero .visual { animation: none; }
+    .heroScrollCue {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--accent);
+    }
+    .hero .layerFace {
+      animation: unfold-layer linear both;
+      animation-duration: auto;
+      animation-timeline: --hero-out;
+      animation-range: exit 0% exit 100%;
+    }
+    .hero .layerPlate:first-child { --unfold-x: -16px; --unfold-y: -15px; --unfold-rotation: -3deg; }
+    .hero .layerPlate:nth-child(2) { --unfold-x: 7px; --unfold-y: 0px; --unfold-rotation: 1deg; }
+    .hero .layerPlate:last-child { --unfold-x: 21px; --unfold-y: 15px; --unfold-rotation: 4deg; }
+    @media (max-width: 760px) {
+      .heroScrollCue { order: -1; flex-basis: 100%; }
+      .hero .layerPlate:first-child { --unfold-y: -9px; }
+      .hero .layerPlate:last-child { --unfold-y: 9px; --unfold-x: 11px; }
+    }
+  }
+}
+@keyframes unfold-layer {
+  from { translate: 0 0; rotate: 0deg; }
+  to { translate: var(--unfold-x) var(--unfold-y); rotate: var(--unfold-rotation); }
+}
+
+/* Progress is tied to the document; the gallery texture moves with its own view. */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .header::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 -1px;
+      height: 2px;
+      background: var(--accent);
+      pointer-events: none;
+      transform-origin: left;
+      animation: document-progress linear both;
+      animation-duration: auto;
+      animation-timeline: scroll(root block);
+    }
+    .projectDeck { view-timeline-name: --work-texture; }
+    .projectDeck::before {
+      animation: drift-texture linear both;
+      animation-duration: auto;
+      animation-timeline: --work-texture;
+      animation-range: entry 0% exit 100%;
+    }
+  }
+}
+@keyframes document-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes drift-texture { from { translate: 0 9px; } to { translate: 0 -9px; } }

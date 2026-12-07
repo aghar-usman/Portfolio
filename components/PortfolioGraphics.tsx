@@ -193,6 +193,7 @@ export function PixelField() {
     let elapsed = phase.current;
     let visible = true;
     let pointer: { x: number; y: number } | null = null;
+    let pointerUntil = 0;
     const stage = section.querySelector<HTMLElement>("[data-mobile-pixel-stage]");
     let pulse: { x: number; y: number; start: number } | null = null;
     let particles: Array<{ x: number; y: number; dx: number; dy: number; delay: number; tone: number; weight: number }> = [];
@@ -207,8 +208,9 @@ export function PixelField() {
       if (!context || !width || !height) return;
       const canAnimate = !reduced.matches && !paused && visible && !document.hidden;
       if (pulse && time - pulse.start >= 580) pulse = null;
-      const sweep = canAnimate && (!mobile || elapsed < 1850);
-      const animate = sweep || (canAnimate && pulse !== null);
+      const sweep = canAnimate && elapsed < (mobile ? 1850 : 2200);
+      const following = canAnimate && pointer !== null && time < pointerUntil;
+      const animate = sweep || following || (canAnimate && pulse !== null);
       if (animate && last) elapsed += Math.min(time - last, 34);
       last = animate ? time : 0;
       phase.current = paused ? 1900 : elapsed;
@@ -221,7 +223,7 @@ export function PixelField() {
           const flow = canAnimate ? 1 - ease((elapsed - dot.delay) / (mobile ? 660 : 970)) : 0;
           let x = dot.x + dot.dx * flow;
           let y = dot.y + dot.dy * flow;
-          if (animate && pointer) {
+          if (following && pointer) {
             const dx = x - pointer.x;
             const dy = y - pointer.y;
             const distance = Math.hypot(dx, dy);
@@ -311,9 +313,11 @@ export function PixelField() {
     }
 
     const move = (event: PointerEvent) => {
-      if (event.pointerType !== "mouse") return;
+      if (event.pointerType !== "mouse" || reduced.matches || paused || !visible) return;
       const bounds = element.getBoundingClientRect();
       pointer = { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
+      pointerUntil = performance.now() + 140;
+      if (!frame) frame = requestAnimationFrame(draw);
     };
     const leave = () => { pointer = null; };
     const tap = (event: PointerEvent) => {

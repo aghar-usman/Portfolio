@@ -1,138 +1,163 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import ProcessSignal from "./ProcessSignal";
-import { Link001 } from "./ui/skiper-ui/skiper40";
-import { BlurReveal } from "./ui/blur-reveal";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { ArrowDown, ArrowRight, ArrowUpRight, Braces, Database, Server } from "lucide-react";
+import { resolveRequest } from "@/data/requestPlayground";
 import s from "./BuildProcess.module.css";
 
+const question = "Show pending orders";
+const sample = resolveRequest(question);
+
 const steps = [
-  { id: "shape-interface", name: "Shape the interface", layer: "Interface", detail: "I start with the task someone needs to finish. Then I build the screens, loading states, and feedback that make the path clear.", example: "Explore selected work", href: "#projects", technology: "React · Next.js" },
-  { id: "connect-api", name: "Connect the API", layer: "API", detail: "I turn that action into a request. Validation, predictable responses, and clear errors help the interface handle successful and failed requests.", example: "Explore the ERP request demo", href: "#experience", technology: "Python · Flask" },
-  { id: "trace-data", name: "Trace the data", layer: "Data", detail: "I follow the request down to the records and back. In the ERP assistant, that meant checking read-only queries and loading records in batches.", example: "Follow a sample query", href: "#erp-question", technology: "SQL · PostgreSQL" },
-];
+  {
+    id: "shape-interface", layer: "Interface", icon: Braces, title: "Start with a question.",
+    detail: "Give people a clear place to ask for what they need. Show that the request is running, and make the result or error easy to act on.",
+    action: "Explore selected work", href: "#projects",
+  },
+  {
+    id: "connect-api", layer: "API", icon: Server, title: "Check the request.",
+    detail: "Turn the question into a query and check it before execution. The ERP assistant allows read-only queries and gives the interface a clear reason when it blocks one.",
+    action: "Open the ERP playground", href: "#experience",
+  },
+  {
+    id: "trace-data", layer: "Data", icon: Database, title: "Return the records.",
+    detail: "Filter the matching rows and send them back in a format the interface can render. The playground uses fictional orders to show that round trip.",
+    action: "Try the sample question", href: "#erp-question",
+  },
+] as const;
 
 export default function BuildProcess() {
   const [active, setActive] = useState(0);
+  const tabs = useRef<Array<HTMLButtonElement | null>>([]);
+  const section = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
-  const wheel = useRef<SVGGElement>(null);
-  const list = useRef<HTMLOListElement>(null);
+  const jump = useRef<(index: number) => void>(() => {});
 
   useEffect(() => {
-    const items = Array.from(list.current?.children ?? []);
-    const panel = stage.current;
-    const track = list.current;
-    if (!items.length || !panel || !track) return;
-    const desktop = window.matchMedia("(min-width: 921px) and (min-height: 650px) and (prefers-reduced-motion: no-preference)");
+    const root = section.current;
+    const sticky = stage.current;
+    if (!root || !sticky) return;
+    const motion = matchMedia("(prefers-reduced-motion: no-preference)");
     let frame = 0;
+    let hashFrame = 0;
+    const scrollRange = () => Math.max(1, root.offsetHeight - window.innerHeight);
+
     const update = () => {
       frame = 0;
-      if (desktop.matches) {
-        const first = items[0].getBoundingClientRect().top;
-        const interval = items[1].getBoundingClientRect().top - first;
-        const anchorInset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 84;
-        const progress = Math.max(0, Math.min(items.length - 1, (anchorInset - first) / Math.max(1, interval)));
-        wheel.current?.setAttribute("transform", "rotate(" + (-progress * 36) + ")");
-        setActive(Math.round(progress));
-        return;
-      }
-      const readingLine = Math.max(151, window.innerHeight * .39);
-      const current = items.findIndex(item => {
-        const bounds = item.getBoundingClientRect();
-        return bounds.top <= readingLine && bounds.bottom > readingLine;
-      });
-      if (current !== -1) setActive(current);
+      if (!root.hasAttribute("data-scrub")) return;
+      const progress = Math.max(0, Math.min(1, -root.getBoundingClientRect().top / scrollRange()));
+      root.style.setProperty("--trace-progress", String(progress));
+      setActive(Math.round(progress * (steps.length - 1)));
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);
     };
-    const syncMode = () => {
-      track.parentElement?.toggleAttribute("data-dial", desktop.matches);
+    const resize = () => {
+      const hintSpace = root.hasAttribute("data-scrub") ? 0 : 48;
+      root.toggleAttribute("data-scrub", motion.matches &&
+        sticky.offsetHeight + hintSpace + 105 <= window.innerHeight);
       schedule();
     };
-    syncMode();
-    const linkedChapter = items.find(item => "#" + item.id === window.location.hash);
-    if (desktop.matches && linkedChapter) {
-      linkedChapter.scrollIntoView({ behavior: "instant" });
-    }
-    desktop.addEventListener("change", syncMode);
+    const goTo = (index: number) => {
+      setActive(index);
+      if (!root.hasAttribute("data-scrub")) return;
+      const top = window.scrollY + root.getBoundingClientRect().top;
+      window.scrollTo({ top: top + scrollRange() * index / (steps.length - 1), behavior: "instant" });
+    };
+    const selectFromHash = () => {
+      const index = steps.findIndex(step => location.hash === `#${step.id}`);
+      if (index < 0) return;
+      cancelAnimationFrame(hashFrame);
+      hashFrame = requestAnimationFrame(() => goTo(index));
+    };
+
+    jump.current = goTo;
+    const dimensions = new ResizeObserver(resize);
+    dimensions.observe(sticky);
+    resize();
+    selectFromHash();
     window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
+    window.addEventListener("resize", resize);
+    window.addEventListener("hashchange", selectFromHash);
+    motion.addEventListener("change", resize);
     return () => {
+      dimensions.disconnect();
       cancelAnimationFrame(frame);
-      desktop.removeEventListener("change", syncMode);
-      track.parentElement?.removeAttribute("data-dial");
+      cancelAnimationFrame(hashFrame);
       window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
+      window.removeEventListener("resize", resize);
+      window.removeEventListener("hashchange", selectFromHash);
+      motion.removeEventListener("change", resize);
+      delete root.dataset.scrub;
+      root.style.removeProperty("--trace-progress");
+      jump.current = () => {};
     };
   }, []);
 
-  const chapter = steps[active];
-  const navigation = <nav className={s.chapterNav} data-step={active} aria-label="Build walkthrough">
-    {steps.map(({ id, layer }, index) => <a key={id} href={"#" + id} aria-current={active === index ? "step" : undefined}>{layer}</a>)}
-  </nav>;
+  function handleKeys(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    const last = steps.length - 1;
+    const destinations: Record<string, number> = {
+      ArrowLeft: (index + last) % steps.length,
+      ArrowRight: (index + 1) % steps.length,
+      Home: 0,
+      End: last,
+    };
+    const next = destinations[event.key];
+    if (typeof next !== "number") return;
+    event.preventDefault();
+    jump.current(next);
+    tabs.current[next]?.focus();
+  }
 
-  return <section className={s.process} id="process" aria-labelledby="process-title">
+  return <section className={s.process} id="process" aria-labelledby="process-title" ref={section}>
     <div className={s.shell}>
-      <header className={s.heading}>
-        <BlurReveal id="process-title">How I build.</BlurReveal>
-        <BlurReveal as="p" stagger={16}>A request starts in the interface, runs through an API, and comes back with an answer.</BlurReveal>
-      </header>
-      <div className={s.body}>
-        <div className={s.stage} ref={stage}>
-          <div className={s.stageDial} aria-hidden="true">
-            <svg viewBox="0 0 170 360">
-              <g transform="translate(-45 180)">
-                <circle className={s.orbit} r="174" />
-                <g ref={wheel}>
-                  {Array.from({ length: 27 }, (_, index) => <line key={index} x1="162" x2={index % 6 === 0 ? 172 : 167} transform={"rotate(" + ((index - 12) * 6) + ")"} />)}
-                  {steps.map(({ id }, index) => <g key={id} transform={"rotate(" + (index * 36) + ")"} data-active={index === active}>
-                    <circle cx="174" r="4" />
-                    <text x="188" y="5">0{index + 1}</text>
-                  </g>)}
-                </g>
-              </g>
-              <path className={s.indexMark} d="M140 176l-5 4 5 4Z" />
-            </svg>
+      <div className={s.stage} ref={stage}>
+        <header className={s.heading}>
+          <h2 id="process-title">How I build.</h2>
+          <p>Follow one ERP request from the interface to the database and back.</p>
+        </header>
+        <div className={s.trace}>
+          <div role="tablist" aria-label="Request stages" className={s.tabs}>
+            {steps.map(({ id, layer, icon: Icon }, index) => <button key={id} type="button"
+              role="tab" id={id} aria-controls={`${id}-panel`} aria-selected={index === active}
+              tabIndex={index === active ? 0 : -1}
+              ref={button => { tabs.current[index] = button; }}
+              onClick={() => jump.current(index)} onKeyDown={event => handleKeys(event, index)}>
+              <Icon size={17} aria-hidden="true" />{layer}
+              {index < steps.length - 1 && <ArrowRight className={s.connector} size={14} aria-hidden="true" />}
+            </button>)}
           </div>
-          <article className={s.stageCopy}>
-            <div key={chapter.id} className={s.chapterCopy}>
-              <p className={s.meta}>{chapter.layer} · {chapter.technology}</p>
-              <h3>{chapter.name}.</h3>
-              <p>{chapter.detail}</p>
-            </div>
-            <Link001 href={chapter.href}>{chapter.example}</Link001>
-          </article>
-          <div className={s.stageGraphic} aria-hidden="true">
-            <p className={s.counter}>0{active + 1} / 0{steps.length}</p>
-            <ProcessSignal className={s.signal} active={active} />
-          </div>
-          {navigation}
-        </div>
-        <div className={s.sticky}>
-          <div className={s.diagram} aria-hidden="true">
-            <div className={s.dial}>
-              {steps.map(({ layer }, index) => <span key={layer} data-active={index === active}><i />0{index + 1}</span>)}
-            </div>
-            <ProcessSignal className={s.signal} active={active} />
-            <span className={s.counter}>0{active + 1} / 0{steps.length}</span>
-          </div>
-          {navigation}
-        </div>
-        <ol className={s.steps} ref={list}>
-          {steps.map(({ id, name, detail, technology, href, example }, index) => <li key={id} id={id}>
-            <article>
-              <p className={s.meta}><b aria-hidden="true">0{index + 1}</b>{technology}</p>
-              <h3>{name}.</h3>
-              <div className={s.stepArtwork} aria-hidden="true">
-                <span className={s.artIndex}>0{index + 1} / 0{steps.length}</span>
-                <ProcessSignal className={s.signal} active={index} />
+          <div className={s.panels}>
+            {steps.map(({ id, title, detail, action, href }, index) => <div key={id}
+              role="tabpanel" id={`${id}-panel`} aria-labelledby={id} hidden={active !== index}
+              inert={active !== index} className={s.panel}>
+              <div className={s.copy}>
+                <h3>{title}</h3>
+                <p>{detail}</p>
+                <a href={href}>{action}<ArrowUpRight size={15} aria-hidden="true" /></a>
               </div>
-              <p>{detail}</p>
-              <Link001 href={href}>{example}</Link001>
-            </article>
-          </li>)}
-        </ol>
+              <div className={s.artifact}>
+                {index === 0 && <>
+                  <p className={s.artifactLabel}>Sample input</p>
+                  <blockquote>{question}<span aria-hidden="true">_</span></blockquote>
+                </>}
+                {index === 1 && <>
+                  <p className={s.artifactLabel}>Generated SQL · read-only</p>
+                  <pre><code>{sample?.sql}</code></pre>
+                </>}
+                {index === 2 && <>
+                  <p className={s.artifactLabel}>Sample result · {sample?.rows.length} records</p>
+                  <table>
+                    <thead><tr><th scope="col">Order</th><th scope="col">Status</th></tr></thead>
+                    <tbody>{sample?.rows.map(row => <tr key={row.id}><td>{row.id}</td><td>{row.status}</td></tr>)}</tbody>
+                  </table>
+                </>}
+              </div>
+            </div>)}
+          </div>
+          <div className={s.progress} aria-hidden="true"><div /></div>
+        </div>
+        <p className={s.scrollHint}><ArrowDown size={14} aria-hidden="true" />Scroll to follow the request</p>
       </div>
     </div>
   </section>;

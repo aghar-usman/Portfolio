@@ -64,3 +64,19 @@
   border-radius: 0;
 }
 .caseStudy .labHead { background: transparent; }
+
+.caseStudy .lab {
+  border: 1px solid var(--hair);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--paper) 82%, transparent);
+}
+.caseStudy .labHead { background: var(--surface); }
+
+.caseStudy .lab {
+  border-color: var(--layer-edge);
+  background: var(--layer-surface);
+  box-shadow: var(--paper-stack);
+}
+.caseStudy .labHead { background: var(--layer-raised); }
+.caseStudy .form input { border-color: var(--layer-control-edge); }
+.caseStudy .form .inputRow > button { box-shadow: var(--elevation-2); }

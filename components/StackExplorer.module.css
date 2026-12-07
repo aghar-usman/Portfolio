@@ -135,3 +135,9 @@
 .toolPicker button:hover { background: var(--surface); }
 .toolPicker button[aria-pressed="true"] { background: var(--text); color: var(--canvas); }
 .toolPicker button:focus-visible, .card a:focus-visible { outline-color: var(--accent); }
+
+.toolBadge {
+  border: 1px solid var(--layer-edge);
+  background: var(--layer-surface);
+  box-shadow: 3px 3px 0 var(--layer-sheet-near), var(--elevation-2);
+}

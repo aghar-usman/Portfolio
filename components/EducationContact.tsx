@@ -51,7 +51,7 @@ export default function EducationContact(){
           <div className={s.emailRow}><Link002 href={`mailto:${contact.email}`} className={s.email}>{contact.email}</Link002><button type="button" className={s.copy} onClick={copyEmail}>{copyState==="copied"?<Check size={17} aria-hidden="true"/>:<Copy size={17} aria-hidden="true"/>}{copyState==="copied"?"Copied":"Copy email"}</button></div>
           <p role="status" className={s.copyStatus}>{copyState==="copied"?"Email address copied to clipboard.":copyState==="failed"?"Copy unavailable. Use the email link to get in touch.":""}</p>
         </div>
-        <figure className={s.portraitCard}><div className={s.portraitFrame}><ContactGaze><Image src="/portraits/contact-rugby.webp" alt="Illustrated portrait of Aghar Usman in a forest-green and cream rugby shirt" width={1254} height={1254} sizes="(max-width: 640px) 90vw, (max-width: 1000px) 36vw, 410px" /></ContactGaze></div><figcaption><span>Aghar Usman</span><span>Full-stack developer</span></figcaption></figure>
+        <figure className={s.portraitCard}><div className={s.portraitFrame}><ContactGaze><Image src="/portraits/contact-rugby.webp" alt="Illustrated portrait of Aghar Usman in a forest-green and cream rugby shirt" width={1254} height={1254} sizes="(max-width: 640px) 90vw, (max-width: 1000px) 36vw, 410px" /></ContactGaze></div><figcaption><span>Aghar Usman</span><span>Full-stack developer</span><span className={s.touchGazeHint}>Drag to make the portrait look around</span></figcaption></figure>
       </div>
       <nav className={s.contactLinks} aria-label="Contact links">
         <a className={s.resumeLink} href={contact.resume} download>

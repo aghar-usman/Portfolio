@@ -276,3 +276,24 @@
 
 .education, .contact, .record { background: transparent; }
 .portraitFrame { border: 0; }
+
+.portraitFrame {
+  border: 1px solid var(--layer-edge);
+  box-shadow: 5px 5px 0 var(--layer-sheet-near), var(--elevation-3);
+}
+.contact .mailButton { box-shadow: var(--elevation-3); }
+
+@media (pointer: coarse) {
+  .contactPortrait { touch-action: pan-y pinch-zoom; }
+}
+
+.portraitCard figcaption > :nth-child(2) { color: var(--quiet); }
+.touchGazeHint { display: none; }
+@media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  .portraitCard .touchGazeHint {
+    display: block;
+    flex-basis: 100%;
+    color: var(--accent);
+    font-size: .78rem;
+  }
+}

@@ -5,14 +5,13 @@ import { PixelField, PixelOpener } from "./PortfolioGraphics";
 import SelectedWork from "./EditionWork";
 import BuildProcess from "./BuildProcess";
 import StackExplorer from "./StackExplorer";
-import SmoothScroll from "./SmoothScroll";
 import ExperienceLab from "./ExperienceLab";
 import EducationContact from "./EducationContact";
 import s from "./PortfolioEdition.module.css";
 
 export default function Portfolio() {
   return <div className={s.edition}>
-    <SmoothScroll />
+
     <canvas id="aukt-opener" className={s.pixelIntro} aria-hidden="true" />
     <a className="skip" href="#main">Skip to content</a>
 
@@ -36,7 +35,11 @@ export default function Portfolio() {
               <LayerExplorer />
             </div>
           </div>
-          <div className={s.heroFoot}><PixelOpener /><a href="#experience">Try the Text-to-SQL demo <ArrowUpRight size={15} aria-hidden="true" /></a></div>
+          <div className={s.heroFoot}>
+            <PixelOpener />
+            <span className={s.heroScrollCue}><ArrowDown size={14} aria-hidden="true" />Scroll to unfold the stack</span>
+            <a href="#experience">Try the Text-to-SQL demo <ArrowUpRight size={15} aria-hidden="true" /></a>
+          </div>
         </div>
       </section>
       <SelectedWork />
