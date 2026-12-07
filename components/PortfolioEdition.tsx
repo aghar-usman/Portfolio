@@ -33,8 +33,6 @@ export default function Portfolio() {
               </div>
             </div>
             <div className={s.visual}>
-
-              <div className={s.mobileFieldSpace} data-mobile-pixel-stage aria-hidden="true"><span>Tap the pixels</span></div>
               <LayerExplorer />
             </div>
           </div>

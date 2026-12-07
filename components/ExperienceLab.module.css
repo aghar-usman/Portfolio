@@ -50,3 +50,17 @@
   .caseStudy .flow li { font-size: .8125rem; overflow-wrap: anywhere; }
   .caseStudy .presets button { font-size: .8125rem; white-space: normal; }
 }
+
+.section, .caseStudy, .caseStudy .lab { background: transparent; }
+.caseStudy {
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  box-shadow: none;
+}
+.caseStudy::before { display: none; }
+.caseStudy .lab {
+  border-inline: 0;
+  border-radius: 0;
+}
+.caseStudy .labHead { background: transparent; }

@@ -273,3 +273,6 @@
 @media (max-width: 760px) {
   .contactLinks .resumeLink { grid-column: 1 / -1; }
 }
+
+.education, .contact, .record { background: transparent; }
+.portraitFrame { border: 0; }

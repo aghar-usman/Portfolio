@@ -203,3 +203,14 @@
 @media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
   .chapterNav::after { transition: transform .24s cubic-bezier(.22,1,.36,1); }
 }
+
+.process { background: transparent; }
+.body[data-dial] .stage { border: 0; background: transparent; }
+.diagram, .stageGraphic {
+  background:
+    radial-gradient(#779c693b 1px, transparent 1.3px) center / 14px 14px,
+    radial-gradient(ellipse closest-side, var(--aukt-inverse-canvas) 75%, transparent);
+}
+.chapterNav, .stage .chapterNav { border-inline: 0; border-bottom: 1px solid var(--line); }
+.chapterNav a + a { border-left: 0; }
+.chapterNav a[aria-current] { background: transparent; color: var(--accent); box-shadow: inset 0 -2px var(--accent); }

@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import Image from "next/image";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Maximize2, X } from "lucide-react";
 import { projects } from "@/data";
+import { Asciify } from "./canvasui/Asciify";
 import s from "./PortfolioEdition.module.css";
 
 const previews = [
@@ -53,44 +54,60 @@ export default function SelectedWork() {
       </ul>
       <p className="sr-only" role="status">{project.name}, project {active + 1} of {projects.length}</p>
       <article className={s.project} aria-labelledby="current-project">
-        <div className={s.projectDeck}
-          onPointerDown={event => {
-            swiped.current = false;
-            if (event.pointerType !== "touch") return;
-            gesture.current = { x: event.clientX, y: event.clientY, id: event.pointerId };
-          }}
-          onPointerCancel={() => { gesture.current = null; }}
-          onPointerUp={event => {
-            const start = gesture.current;
-            gesture.current = null;
-            if (start?.id !== event.pointerId) return;
-            const dx = event.clientX - start.x;
-            const dy = event.clientY - start.y;
-            if (Math.abs(dx) > 52 && Math.abs(dx) > Math.abs(dy) * 1.5) {
-              swiped.current = true;
-              step(dx < 0 ? 1 : -1);
-            }
-          }}>
-          {projects.map((item, index) => {
-            const image = previews[index];
-            const position = (index - active + projects.length) % projects.length;
-            return <button type="button" key={item.name} className={s.deckCard} data-position={position}
-              aria-label={position === 0 && image ? `Enlarge ${item.name} preview` : `Show ${item.name}`}
-              aria-disabled={position === 0 && !image ? true : undefined}
-              onClick={event => {
-                if (event.detail > 0 && swiped.current) return;
-                if (position !== 0) setActive(index);
-                else if (image) dialog.current?.showModal();
-              }}>
-              {image ? <Image src={image.src} alt="" draggable={false} fill sizes="(max-width: 760px) 74vw, 40vw" /> :
-                <span className={s.projectArtwork}><span>AgriLeaf</span><small>Plant health / Soil readings</small></span>}
-            </button>;
-          })}
-          {preview && <button className={s.previewButton} type="button" onClick={() => dialog.current?.showModal()}>
-            <Maximize2 size={16} aria-hidden="true" /> Enlarge preview
-          </button>}
+        <div className={s.projectStage}>
+          <div className={s.projectDeck}
+            onPointerDown={event => {
+              swiped.current = false;
+              if (event.pointerType !== "touch") return;
+              gesture.current = { x: event.clientX, y: event.clientY, id: event.pointerId };
+            }}
+            onPointerCancel={() => { gesture.current = null; }}
+            onPointerUp={event => {
+              const start = gesture.current;
+              gesture.current = null;
+              if (start?.id !== event.pointerId) return;
+              const dx = event.clientX - start.x;
+              const dy = event.clientY - start.y;
+              if (Math.abs(dx) > 52 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+                swiped.current = true;
+                step(dx < 0 ? 1 : -1);
+              }
+            }}>
+            <Asciify
+              className={s.deckInk}
+              style={{ position: "absolute" }}
+              source="gradient"
+              colors={["#466954", "#84ad75", "#d3eba7"]}
+              background="#18241d"
+              characters=" .:+01#"
+              cellSize={13}
+              radius={92}
+              trail={0.55}
+              glow={0}
+              flicker={0}
+              grain={0}
+              veil={0}
+              click="wave"
+            />
+            {preview ? <button type="button" key={project.name} className={s.deckCard}
+                aria-label={`Enlarge ${project.name} preview`}
+                onClick={event => {
+                  if (event.detail > 0 && swiped.current) return;
+                  dialog.current?.showModal();
+                }}>
+                <Image src={preview.src} alt="" draggable={false} fill sizes="(max-width: 760px) 78vw, 44vw" />
+              </button> : <div className={s.deckCard} aria-hidden="true">
+                <span className={s.projectArtwork}><span>AgriLeaf</span><small>Plant health / Soil readings</small></span>
+              </div>}
+          </div>
+          <div className={s.stageCaption}>
+            <span className={s.stageHint}>Move across the pixels</span>
+            {preview && <button className={s.stageZoom} type="button" onClick={() => dialog.current?.showModal()}>
+              <Maximize2 size={15} aria-hidden="true" /> Enlarge preview
+            </button>}
+            <span className={s.stageTouchHint}>Swipe to browse</span>
+          </div>
         </div>
-        <p className={s.deckTouchHint}>Swipe to browse projects <span aria-hidden="true">{active + 1} / {projects.length}</span></p>
         <div key={project.name} className={s.projectCopy}>
           <p className={s.byline}>{project.period}</p>
           <h3 id="current-project">{project.name}</h3>

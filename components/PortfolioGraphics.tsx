@@ -18,15 +18,12 @@ export function PixelOpener() {
   const [replays, setReplays] = useState(0);
 
   useEffect(() => {
+    if (!replays) return;
     const element = document.querySelector<HTMLCanvasElement>("#aukt-opener");
     const context = element?.getContext("2d");
     if (!element || !context) return;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     if (reduced.matches || document.hidden) return;
-
-    let seen = false;
-    try { seen = Boolean(sessionStorage.getItem("aukt-swarm-intro")); } catch { /* Storage is optional. */ }
-    if (replays === 0 && (seen || (location.hash && location.hash !== "#about"))) return;
 
     let frame = 0;
     let start = 0;
@@ -64,7 +61,6 @@ export function PixelOpener() {
     halo.addColorStop(1, "rgba(0, 0, 0, .24)");
 
     function stop() {
-      delete document.documentElement.dataset.openerPending;
       cancelled = true;
       cancelAnimationFrame(frame);
       element?.removeAttribute("data-running");
@@ -152,8 +148,6 @@ export function PixelOpener() {
       }
       element.dataset.running = "";
       draw(performance.now());
-      delete document.documentElement.dataset.openerPending;
-      try { sessionStorage.setItem("aukt-swarm-intro", "1"); } catch { /* Storage is optional. */ }
     }
     photo.onload = play;
     photo.onerror = play;
@@ -180,7 +174,7 @@ export function PixelOpener() {
     };
   }, [replays]);
 
-  return <button type="button" className={s.replayIntro} onClick={() => setReplays(value => value + 1)}>Replay intro</button>;
+  return <button type="button" className={s.replayIntro} onClick={() => setReplays(value => value + 1)}>Play intro</button>;
 }
 
 export function PixelField() {

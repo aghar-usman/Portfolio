@@ -106,3 +106,32 @@
 @media (max-width: 420px) {
   .card h3 { font-size: clamp(1.75rem, 8vw, 2.25rem); overflow-wrap: anywhere; }
 }
+
+.section { background: transparent; }
+.layout { column-gap: clamp(24px, 6vw, 94px); }
+.globe {
+  color: var(--text);
+  background: radial-gradient(ellipse closest-side, var(--aukt-surface) 20%, transparent 95%);
+}
+.globeLabel { color: var(--accent); }
+.wireframe line, .wireframe .outerRing, .facet { stroke: var(--accent); }
+.wireframe circle { fill: var(--accent); }
+.toolBadge {
+  border: 0;
+  background: var(--canvas);
+  color: var(--accent);
+  box-shadow: none;
+}
+.categories, .controls { border-inline: 0; background: transparent; }
+.categories button + button, .controls button:first-child, .controls button:last-child { border: 0; }
+.categories button[aria-pressed="true"] {
+  background: transparent;
+  color: var(--accent);
+  box-shadow: inset 0 -2px var(--accent);
+  font-weight: 700;
+}
+.card { background: transparent; color: var(--text); padding-inline: 0; }
+.card li, .toolPicker button { border-color: var(--line); color: var(--text); }
+.toolPicker button:hover { background: var(--surface); }
+.toolPicker button[aria-pressed="true"] { background: var(--text); color: var(--canvas); }
+.toolPicker button:focus-visible, .card a:focus-visible { outline-color: var(--accent); }
