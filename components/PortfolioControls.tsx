@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Braces, Database, Menu, Moon, Server, Sun, X } from "lucide-react";
+import { ArrowUpRight, Braces, Database, Menu, Server, X } from "lucide-react";
 import { animate, spring } from "animejs";
 import { auktLayers, auktLetters, auktPeriod } from "@/data/auktMark";
+import LiquidThemeToggle from "./LiquidThemeToggle";
 import s from "./PortfolioEdition.module.css";
 
 const navigation = [
@@ -22,7 +23,6 @@ const layers = [
 ];
 
 export function PortfolioHeader() {
-  const [mode, setMode] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("#about");
   const menuGroup = useRef<HTMLDivElement>(null);
@@ -92,7 +92,6 @@ export function PortfolioHeader() {
     const next = document.documentElement.dataset.theme === "night" ? "light" : "night";
     document.documentElement.dataset.theme = next;
     try { localStorage.setItem("portfolio-theme", next); } catch { /* Theme still works for this visit. */ }
-    setMode(next);
   }
 
   return <header className={s.header}>
@@ -116,9 +115,7 @@ export function PortfolioHeader() {
         </a>)}
       </nav>
       <div className={s.utilities}>
-        <button className={s.theme} type="button" onClick={toggleTheme} aria-label={mode === "night" ? "Switch to light theme" : mode === "light" ? "Switch to dark theme" : "Switch color theme"}>
-          <Moon size={19} aria-hidden="true" /><Sun size={19} aria-hidden="true" />
-        </button>
+        <LiquidThemeToggle portfolio className={s.theme} onToggle={toggleTheme} />
         <a className={s.navContact} data-desktop-contact href="#contact" aria-current={activeSection === "#contact" ? "location" : undefined}>
           Contact <ArrowUpRight size={15} aria-hidden="true" />
         </a>
