@@ -1,18 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { ArrowUpRight, Braces, Database, FlaskConical, GitBranch, GraduationCap, Grid2X2, Layers3, Mail, Moon, PanelsTopLeft, Server, Sun, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowUpRight, Braces, Database, Menu, Moon, Server, Sun, X } from "lucide-react";
 import { animate, spring } from "animejs";
-import { RandomLetterSwap } from "./ui/random-letter-swap";
+import { auktLayers, auktLetters, auktPeriod } from "@/data/auktMark";
 import s from "./PortfolioEdition.module.css";
 
 const navigation = [
-  ["#projects", "Work", PanelsTopLeft],
-  ["#process", "Process", GitBranch],
-  ["#skills", "Stack", Layers3],
-  ["#experience", "Experience", FlaskConical],
-  ["#education", "Education", GraduationCap],
-  ["#contact", "Contact", Mail],
+  ["#projects", "Work"],
+  ["#process", "Process"],
+  ["#skills", "Stack"],
+  ["#experience", "Experience"],
+  ["#education", "Education"],
+  ["#contact", "Contact"],
 ] as const;
 
 const layers = [
@@ -56,6 +56,9 @@ export function PortfolioHeader() {
     const closeOutside = (event: PointerEvent) => {
       if (event.target instanceof Node && !menuGroup.current?.contains(event.target)) setMenuOpen(false);
     };
+    const closeOnFocusOutside = (event: FocusEvent) => {
+      if (event.target instanceof Node && !menuGroup.current?.contains(event.target)) setMenuOpen(false);
+    };
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || event.defaultPrevented) return;
       setMenuOpen(false);
@@ -66,7 +69,8 @@ export function PortfolioHeader() {
       if (!wide.matches) return;
       if (menuGroup.current?.contains(document.activeElement)) {
         const desktopNav = menuGroup.current.closest("header")?.querySelector("nav");
-        const link = desktopNav?.querySelector<HTMLElement>('[aria-current="location"]') ??
+        const link = menuGroup.current.closest("header")?.querySelector<HTMLElement>('[data-desktop-contact][aria-current="location"]') ??
+          desktopNav?.querySelector<HTMLElement>('[aria-current="location"]') ??
           desktopNav?.querySelector<HTMLElement>("a");
         link?.focus({ preventScroll: true });
       }
@@ -74,10 +78,12 @@ export function PortfolioHeader() {
     };
     wide.addEventListener("change", closeOnWide);
     document.addEventListener("pointerdown", closeOutside);
+    document.addEventListener("focusin", closeOnFocusOutside);
     document.addEventListener("keydown", closeOnEscape);
     return () => {
       wide.removeEventListener("change", closeOnWide);
       document.removeEventListener("pointerdown", closeOutside);
+      document.removeEventListener("focusin", closeOnFocusOutside);
       document.removeEventListener("keydown", closeOnEscape);
     };
   }, [menuOpen]);
@@ -94,45 +100,41 @@ export function PortfolioHeader() {
       <a className={s.mark} href="#about" aria-label="AUKT home" aria-current={activeSection === "#about" ? "location" : undefined}>
         <svg className={s.brandLockup} viewBox="0 0 410 90" aria-hidden="true" focusable="false">
           <g transform="translate(0 4) scale(.43)">
-            <path fill="var(--brand-accent)" d="M128 0 256 54 128 108 0 54Z" />
-            <path fill="currentColor" d="M0 73 128 127 256 73v22l-128 54L0 95Z" />
-            <path fill="var(--brand-accent)" opacity=".65" d="M0 114 128 168 256 114v22l-128 54L0 136Z" />
+            <path fill="var(--brand-accent)" d={auktLayers[0]} />
+            <path fill="currentColor" d={auktLayers[1]} />
+            <path fill="var(--brand-accent)" opacity=".65" d={auktLayers[2]} />
           </g>
           <g transform="translate(125 11)" fill="currentColor">
-            <path fillRule="evenodd" d="M21 0h18l23 67H46l-4-13H18l-4 13H0Zm1 42h16l-8-26Z" />
-            <path d="M70 0h15v40c0 11 4 15 13 15s13-4 13-15V0h15v40c0 19-10 28-28 28s-28-9-28-28Z" />
-            <path d="M141 0h15v26l24-26h19l-29 31 30 36h-19l-25-30v30h-15Z" />
-            <path d="M207 0h58v14h-22v53h-15V14h-21Z" />
-            <path fill="var(--brand-accent)" d="M270 52h15v15h-15Z" />
+            {auktLetters.map(path => <path key={path} fillRule="evenodd" d={path} />)}
+            <path fill="var(--brand-accent)" d={auktPeriod} />
           </g>
         </svg>
       </a>
       <nav className={s.navigation} aria-label="Main navigation">
-        {navigation.map(([href, label, Icon]) => <a key={href} href={href} aria-current={activeSection === href ? "location" : undefined}>
-          <Icon size={15} aria-hidden="true" />{label}
+        {navigation.slice(0, -1).map(([href, label]) => <a key={href} href={href} aria-current={activeSection === href ? "location" : undefined}>
+          {label}
         </a>)}
       </nav>
       <div className={s.utilities}>
         <button className={s.theme} type="button" onClick={toggleTheme} aria-label={mode === "night" ? "Switch to light theme" : mode === "light" ? "Switch to dark theme" : "Switch color theme"}>
           <Moon size={19} aria-hidden="true" /><Sun size={19} aria-hidden="true" />
         </button>
+        <a className={s.navContact} data-desktop-contact href="#contact" aria-current={activeSection === "#contact" ? "location" : undefined}>
+          Contact <ArrowUpRight size={15} aria-hidden="true" />
+        </a>
         <div className={s.menuGroup} ref={menuGroup} data-open={menuOpen}>
           <button className={s.menuToggle} ref={trigger} type="button" aria-controls="aukt-navigation"
-            aria-expanded={menuOpen} aria-label={menuOpen ? "Close section index" : "Open section index"} onClick={() => setMenuOpen(open => !open)}>
-            <span className={s.menuLabel}>
-              <span aria-hidden="true">Index</span><span aria-hidden="true">Close</span>
-            </span>
-            <span className={s.menuIcon} aria-hidden="true"><Grid2X2 size={17} /><X size={18} /></span>
+            aria-expanded={menuOpen} aria-label={menuOpen ? "Close menu" : "Open menu"} onClick={() => setMenuOpen(open => !open)}>
+            {menuOpen ? "Close" : "Menu"}
+            {menuOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
           </button>
           <div id="aukt-navigation" className={s.navReveal} inert={!menuOpen} data-lenis-prevent>
             <div className={s.navClip}>
               <nav aria-label="Main navigation">
-                {navigation.map(([href, label, Icon], index) => <a key={href} href={href}
+                {navigation.map(([href, label]) => <a key={href} href={href}
                   aria-current={activeSection === href ? "location" : undefined}
-                  style={{ "--link-delay": (index * 32) + "ms" } as CSSProperties}
                   onClick={() => { setMenuOpen(false); trigger.current?.focus({ preventScroll: true }); }}>
-                  <Icon size={20} aria-hidden="true" /><ArrowUpRight size={14} aria-hidden="true" />
-                  <RandomLetterSwap label={label} reveal={menuOpen} />
+                  <span>{label}</span><ArrowUpRight size={16} aria-hidden="true" />
                 </a>)}
               </nav>
             </div>

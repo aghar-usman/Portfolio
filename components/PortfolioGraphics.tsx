@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
+import { auktLayers, auktLetters, auktPeriod } from "@/data/auktMark";
 import s from "./PortfolioEdition.module.css";
 
 function random(index: number) {
@@ -47,7 +48,12 @@ export function PixelOpener() {
       : Math.min(width * .77, height * .61, 390);
     const cells = Math.min(compact ? 80 : 112, Math.max(48, Math.round(size / 3.4)));
     const pitch = size / cells;
-    const typeSize = compact ? Math.min(size * .32, height * .26, 112) : Math.min(width * .24, 126);
+    const lockupScale = Math.min(width - 42, compact ? size * 1.1 : 450) / 410;
+    const layerPaths = auktLayers.map(path => new Path2D(path));
+    const letterPaths = auktLetters.map(path => new Path2D(path));
+    const periodPath = new Path2D(auktPeriod);
+    const brandAccent = document.documentElement.dataset.theme === "night"
+      ? theme.getPropertyValue("--aukt-lime").trim() || lime : lime;
     const sample = document.createElement("canvas");
     sample.width = sample.height = cells;
     const sampler = sample.getContext("2d", { willReadFrequently: true });
@@ -103,19 +109,33 @@ export function PixelOpener() {
       context.globalAlpha = .12 * (1 - collapse) * (1 - exit);
       for (let y = 0; y < height; y += 7) context.fillRect(0, y, width, 1);
 
-      context.font = "800 " + typeSize + "px system-ui, sans-serif";
-      context.letterSpacing = (-typeSize * .095) + "px";
-      context.textAlign = "left";
-      context.textBaseline = "middle";
-      context.globalAlpha = (1 - exit) * logo;
-      const word = context.measureText("AUKT").width;
-      const dot = context.measureText(".").width;
-      const gap = typeSize * (2 / 26);
-      const left = cx - (word + dot + gap) / 2;
-      context.fillStyle = ink;
-      context.fillText("AUKT", left, cy);
-      context.fillStyle = lime;
-      context.fillText(".", left + word + gap, cy);
+      if (logo > 0) {
+        const opacity = (1 - exit) * logo;
+        context.save();
+        context.translate(cx - 205 * lockupScale, cy - 45 * lockupScale);
+        context.scale(lockupScale, lockupScale);
+
+        context.save();
+        context.translate(0, 4);
+        context.scale(.43, .43);
+        context.globalAlpha = opacity;
+        context.fillStyle = brandAccent;
+        context.fill(layerPaths[0]);
+        context.fillStyle = ink;
+        context.fill(layerPaths[1]);
+        context.globalAlpha = opacity * .65;
+        context.fillStyle = brandAccent;
+        context.fill(layerPaths[2]);
+        context.restore();
+
+        context.translate(125, 11);
+        context.globalAlpha = opacity;
+        context.fillStyle = ink;
+        for (const path of letterPaths) context.fill(path, "evenodd");
+        context.fillStyle = brandAccent;
+        context.fill(periodPath);
+        context.restore();
+      }
       context.globalAlpha = 1;
       frame = requestAnimationFrame(draw);
     }
