@@ -76,6 +76,7 @@ export default function ContactGaze({ children }: { children: ReactNode }) {
     document.documentElement.addEventListener("pointerleave", reset);
     window.addEventListener("blur", reset);
     motion.addEventListener("change", reset);
+    touchMotion.addEventListener("change", reset);
     return () => {
       window.clearTimeout(timer);
       window.clearTimeout(blinkTimer.current);
@@ -87,6 +88,7 @@ export default function ContactGaze({ children }: { children: ReactNode }) {
       document.documentElement.removeEventListener("pointerleave", reset);
       window.removeEventListener("blur", reset);
       motion.removeEventListener("change", reset);
+      touchMotion.removeEventListener("change", reset);
     };
   }, []);
 

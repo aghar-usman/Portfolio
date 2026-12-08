@@ -7,7 +7,7 @@
 .coursework>button:hover{color:var(--red-text)}.coursework>button:hover>span:first-child{text-decoration:underline;text-underline-offset:5px}.copy:active{scale:.98}.invitation h2{max-width:16ch;font-size:clamp(60px,7.5vw,108px)}@media(max-width:600px){.invitation h2{font-size:clamp(40px,10vw,56px);min-width:0}.invitation{align-items:center}}
 
 .copy{transition:color var(--motion-fast),border-color var(--motion-fast),scale var(--motion-fast)}.headlinePhrase{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:.24em}.headlinePhrase em{white-space:nowrap}
-.headlinePhrase{column-gap:.34em}
+.headlinePhrase{display:block}
 
 .recordTop,.college>span,.grade>span,.contactTop,.mailButton span,.copyStatus{font-size:12px;line-height:1.5}
 @media(max-width:600px){.recordTop,.college>span,.grade>span,.contactTop{font-size:12px}.mailButton span{font-size:10px}.grade{gap:12px}.contactTop>span{max-width:15ch}.college p{font-size:14px}}

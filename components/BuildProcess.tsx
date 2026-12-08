@@ -54,8 +54,13 @@ export default function BuildProcess() {
     };
     const resize = () => {
       const hintSpace = root.hasAttribute("data-scrub") ? 0 : 48;
-      root.toggleAttribute("data-scrub", motion.matches &&
-        sticky.offsetHeight + hintSpace + 105 <= window.innerHeight);
+      const fits = motion.matches && sticky.offsetHeight + hintSpace + 105 <= window.innerHeight;
+      root.toggleAttribute("data-scrub", fits);
+      if (fits) {
+        root.style.setProperty("--trace-min-spacer", `${Math.max(0, window.innerHeight + 110 - sticky.offsetHeight)}px`);
+      } else {
+        root.style.removeProperty("--trace-min-spacer");
+      }
       schedule();
     };
     const goTo = (index: number) => {
@@ -90,6 +95,7 @@ export default function BuildProcess() {
       motion.removeEventListener("change", resize);
       delete root.dataset.scrub;
       root.style.removeProperty("--trace-progress");
+      root.style.removeProperty("--trace-min-spacer");
       jump.current = () => {};
     };
   }, []);
@@ -106,7 +112,7 @@ export default function BuildProcess() {
     if (typeof next !== "number") return;
     event.preventDefault();
     jump.current(next);
-    tabs.current[next]?.focus();
+    tabs.current[next]?.focus({ preventScroll: true });
   }
 
   return <section className={s.process} id="process" aria-labelledby="process-title" ref={section}>

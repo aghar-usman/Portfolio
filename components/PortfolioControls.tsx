@@ -91,7 +91,22 @@ export function PortfolioHeader() {
 
   return <header className={s.header}>
     <div className={s.headerInner}>
-      <a className={s.mark} href="#about" aria-label="AUKT home" aria-current={activeSection === "#about" ? "location" : undefined}>AUKT<span>.</span></a>
+      <a className={s.mark} href="#about" aria-label="AUKT home" aria-current={activeSection === "#about" ? "location" : undefined}>
+        <svg className={s.brandLockup} viewBox="0 0 410 90" aria-hidden="true" focusable="false">
+          <g transform="translate(0 4) scale(.43)">
+            <path fill="var(--brand-accent)" d="M128 0 256 54 128 108 0 54Z" />
+            <path fill="currentColor" d="M0 73 128 127 256 73v22l-128 54L0 95Z" />
+            <path fill="var(--brand-accent)" opacity=".65" d="M0 114 128 168 256 114v22l-128 54L0 136Z" />
+          </g>
+          <g transform="translate(125 11)" fill="currentColor">
+            <path fillRule="evenodd" d="M21 0h18l23 67H46l-4-13H18l-4 13H0Zm1 42h16l-8-26Z" />
+            <path d="M70 0h15v40c0 11 4 15 13 15s13-4 13-15V0h15v40c0 19-10 28-28 28s-28-9-28-28Z" />
+            <path d="M141 0h15v26l24-26h19l-29 31 30 36h-19l-25-30v30h-15Z" />
+            <path d="M207 0h58v14h-22v53h-15V14h-21Z" />
+            <path fill="var(--brand-accent)" d="M270 52h15v15h-15Z" />
+          </g>
+        </svg>
+      </a>
       <nav className={s.navigation} aria-label="Main navigation">
         {navigation.map(([href, label, Icon]) => <a key={href} href={href} aria-current={activeSection === href ? "location" : undefined}>
           <Icon size={15} aria-hidden="true" />{label}

@@ -146,7 +146,7 @@
 .process[data-scrub] .shell::after {
   content: "";
   display: block;
-  height: clamp(280px, 53svh, 450px);
+  height: max(clamp(280px, 53svh, 450px), var(--trace-min-spacer, 0px));
 }
 .process[data-scrub] .stage {
   position: sticky;
